@@ -55,6 +55,30 @@ the other lesson entries if you use a partial build. Carry the narration
 credit into `lessons.json` and match the disclosure on the Learn page
 to the published audio.
 
+### Stage a Learn release
+
+Use [local narration](https://github.com/chatterguru-consulting/chatterguru-radar-eccm-sandbox/pull/1918)
+to build each lesson you want to review. Then stage that selection from the
+website checkout. Each input directory should contain one lesson's manifest,
+video, audio, captions, and poster.
+
+```sh
+python -B tools/stage_learning_release.py --site-root . \
+  --lesson-dir ../association-preview/lesson \
+  --lesson-dir ../waveform-preview/lesson \
+  --out ../learn-release-overlay
+```
+
+The new overlay contains the Learn page and only the selected lessons.
+The staging tool checks media hashes, updates each lesson's narration
+credit and transcript, and versions the media URLs so the browser fetches
+matching captions and audio. Review the overlay on a local copy of the
+site before publishing. Keep reference recordings and model files private.
+
+The [personalized narration pilot](docs/LEARN_PERSONAL_NARRATION_PLAN.md)
+describes how an invited learner could try their own narration in the
+same player.
+
 ### Site checks
 
 ```bash
