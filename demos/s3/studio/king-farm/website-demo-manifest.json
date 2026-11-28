@@ -2,7 +2,7 @@
   "schema": 2,
   "evidence": {
     "kind": "workbench-export",
-    "source_head": "a6b9c686c5318e44e3f0421285edae468dbc6b1e",
+    "source_head": "fbc4b1d7f7f4c9cad1d8cdea2fe2045aa72428c7",
     "scene_id": "king_farm",
     "exporter": "scripts/publish_website_viewer.py",
     "cesium": "1.119.0"
@@ -10,7 +10,7 @@
   "files": {
     "credits.html": {
       "bytes": 4911,
-      "sha256": "c2dfa82b5d10fa4e786e4fb57a96225c267e921804e757f4de06d0091e3aa0e7"
+      "sha256": "43a58341eb04a854a0b2be575fc87d34d7096da202317af97d7fc3ea3203e3ca"
     },
     "icons/icon-192.png": {
       "bytes": 2952,
@@ -4425,8 +4425,8 @@
       "sha256": "8cb868b5939c1dd98848d4d87456017c578c846e58b9f23a0678e6de1d97d1df"
     },
     "index.html": {
-      "bytes": 18955247,
-      "sha256": "147cb11d18c10379dd888796b301ef99b4d4a52b9fe52ca6cfb16eb7d0fd1177"
+      "bytes": 18959212,
+      "sha256": "379b4904eb6e19598f9310c0a434678deb4ebef85ddf77544e5d8e24bbec3959"
     },
     "models/synth_airliner.glb": {
       "bytes": 35884,
@@ -4462,7 +4462,7 @@
     },
     "rights-and-sources.md": {
       "bytes": 2900,
-      "sha256": "a5ec34738547288bc8b4f896ecd1cf2202759020691c22a1bef9ab97b91d7ade"
+      "sha256": "ac6a9c8140372ffe4d2a7e82b9a7b6115cc596449be080056cf916fd5f0597d2"
     }
   }
 }

@@ -1315,16 +1315,29 @@ html.studio-in-workbench .wb-dup { display: none !important; }
 .rf-example-facts { font-size: 11px; color: #9fb3c8; margin: 4px 0 0; line-height: 1.4; }
 
 /* EA x EP range-Doppler lab */
-.rdm-lab-maps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 4px; }
+.rdm-lab-maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 4px; }
 .rdm-lab-maps figure { margin: 0; min-width: 0; }
 .rdm-lab-maps canvas { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; image-rendering: pixelated;
   border: 1px solid #3e5976; border-radius: 4px; background: #06101c; }
-.rdm-lab-maps figcaption { font-size: 11px; color: #c4d6e7; margin-top: 3px; text-align: center; }
+.rdm-lab-maps figcaption { font-size: 12px; font-weight: 700; color: #edf7ff; margin-bottom: 4px; }
+.rdm-lab-maps figcaption b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; background: #edf7ff; color: #06101c; margin-right: 4px; }
+.rdm-lab-maps figure[data-view="clean"] canvas { border-color: #94a3b8; }
+.rdm-lab-maps figure[data-view="jammed"] canvas { border-color: #ef4444; border-width: 2px; }
+.rdm-lab-maps figure[data-verdict="helps"] canvas { border-color: #22c55e; border-width: 2px; }
+.rdm-lab-maps figure[data-verdict="partial"] canvas { border-color: #f59e0b; border-width: 2px; }
+.rdm-lab-maps figure[data-verdict="harmful"] canvas { border-color: #ef4444; border-width: 2px; }
+.rdm-lab-stats { margin: 3px 0 0 !important; font-size: 12px; color: #c4d6e7; }
+.rdm-lab-stats .lost { color: #fca5a5; font-weight: 700; }
+.rdm-lab-stats .found { color: #86efac; font-weight: 700; }
+.rdm-lab-cmp button small { display: block; font-size: 10.5px; opacity: 0.8; font-weight: 400; }
+.rdm-lab-cmp button:disabled { opacity: 0.4; cursor: not-allowed; }
+.rdm-lab-swap { min-height: 36px; margin-top: 4px; padding: 4px 12px; border: 1px solid #58718c; border-radius: 18px; background: #0b1828; color: #edf7ff; font: inherit; cursor: pointer; }
+.rdm-lab-swap[aria-pressed="true"] { background: #fbbf24; border-color: #fbbf24; color: #06101c; font-weight: 700; }
 .rdm-lab-scale { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 11px; color: #9fb3c8; }
 .rdm-lab-scale i { display: inline-block; width: 110px; height: 8px; border-radius: 2px;
   background: linear-gradient(90deg, #0d0887, #6a00a8, #b12a90, #e16462, #fca636, #f0f921); }
 .rdm-lab-axes { flex-basis: 100%; }
-@media (max-width: 560px) { .rdm-lab-maps { grid-template-columns: 1fr; } }
+@media (max-width: 380px) { .rdm-lab-maps { grid-template-columns: 1fr; } }
 .rf-examples-controls label { flex: 1 1 180px; min-width: 0; }
 .rf-examples-controls select { width: 100%; }
 .rdm-lab-step { margin: 8px 0; padding: 8px 10px; border: 1px solid #2c4560; border-radius: 6px; background: #0e1d30; }
@@ -1340,10 +1353,6 @@ html.studio-in-workbench .wb-dup { display: none !important; }
 .rdm-lab-effect { margin: 7px 0 0 !important; font-size: 12.5px; }
 .rdm-lab-harm { color: #fca5a5 !important; font-weight: 600; }
 .rdm-lab-harm.rdm-lab-harm-none { color: #c4d6e7 !important; font-weight: 400; }
-.rdm-lab-jammed canvas { border-color: #ef4444; }
-#studioEaepRdmCFig[data-verdict="helps"] canvas { border-color: #22c55e; }
-#studioEaepRdmCFig[data-verdict="partial"] canvas { border-color: #f59e0b; }
-#studioEaepRdmCFig[data-verdict="harmful"] canvas { border-color: #ef4444; }
 .rdm-lab-effect b { display: inline-block; padding: 1px 7px; border-radius: 9px; font-size: 11.5px; background: #334155; color: #f8fafc; }
 .rdm-lab-effect b[data-verdict="helps"] { background: #14532d; color: #bbf7d0; }
 .rdm-lab-effect b[data-verdict="partial"] { background: #713f12; color: #fde68a; }
@@ -2035,7 +2044,7 @@ html.studio-in-workbench .wb-dup { display: none !important; }
       <details id="studioEaepRdmLab" class="rf-examples" open>
   <summary>EA × EP range-Doppler lab</summary>
   <div class="rf-examples-body">
-    <p>Step 1: jam the radar and see the harm. Step 2: try protections, one at a time, and see what each one recovers. All maps come from the same computed IQ. The white square is the real target; rings are CFAR detections.</p>
+    <p>Step 1: jam the radar and see the harm. Step 2: try protections, one at a time. Step 3: put any two pictures side by side as A | B: clean, jammed, or jammed with your protection. All maps come from the same computed IQ. The white square is the real target; rings are CFAR detections.</p>
     <div class="rdm-lab-step">
       <label class="rdm-lab-step-title" for="studioEaepRdmEa"><span>1</span> Jam the radar (EA)</label>
       <select id="studioEaepRdmEa"></select>
@@ -2046,10 +2055,18 @@ html.studio-in-workbench .wb-dup { display: none !important; }
       <div id="studioEaepRdmEp" class="rdm-lab-ep" role="radiogroup" aria-labelledby="studioEaepRdmEpTitle"></div>
       <p class="rdm-lab-effect"><b id="studioEaepRdmVerdict"></b> <span id="studioEaepRdmFix" role="status"></span></p>
     </div>
-    <div class="rdm-lab-maps">
-      <figure><canvas id="studioEaepRdmA" width="256" height="128" aria-label="Map A, clean"></canvas><figcaption>A · Clean (reference)</figcaption></figure>
-      <figure class="rdm-lab-jammed"><canvas id="studioEaepRdmB" width="256" height="128" aria-label="Map B, jammed"></canvas><figcaption id="studioEaepRdmBCap">B · Jammed: the harm</figcaption></figure>
-      <figure id="studioEaepRdmCFig"><canvas id="studioEaepRdmC" width="256" height="128" aria-label="Map C, jammed with protection"></canvas><figcaption id="studioEaepRdmCCap">C · Jammed + protection</figcaption></figure>
+    <div class="rdm-lab-step">
+      <div class="rdm-lab-step-title" id="studioEaepRdmCmpTitle"><span>3</span> Compare A | B</div>
+      <div id="studioEaepRdmCmp" class="rdm-lab-ep rdm-lab-cmp" role="radiogroup" aria-labelledby="studioEaepRdmCmpTitle">
+        <button type="button" role="radio" value="clean|jammed">Clean | Jammed <small>the harm</small></button>
+        <button type="button" role="radio" value="jammed|protected">Jammed | Protected <small>the fix</small></button>
+        <button type="button" role="radio" value="clean|protected">Clean | Protected <small>what is left</small></button>
+      </div>
+      <div class="rdm-lab-maps">
+        <figure id="studioEaepRdmAFig"><figcaption><b>A</b> <span id="studioEaepRdmACap"></span></figcaption><canvas id="studioEaepRdmA" width="512" height="256" aria-label="Map A"></canvas><p id="studioEaepRdmAStats" class="rdm-lab-stats"></p></figure>
+        <figure id="studioEaepRdmBFig"><figcaption><b>B</b> <span id="studioEaepRdmBCap"></span></figcaption><canvas id="studioEaepRdmB" width="512" height="256" aria-label="Map B"></canvas><p id="studioEaepRdmBStats" class="rdm-lab-stats"></p></figure>
+      </div>
+      <button type="button" id="studioEaepRdmSwap" class="rdm-lab-swap" aria-pressed="false" title="Show map B in place of map A, to blink between them">⇄ Blink A ↔ B</button>
     </div>
     <div class="rdm-lab-scale"><span id="studioEaepRdmScaleLo"></span><i></i><span id="studioEaepRdmScaleHi"></span><span class="rdm-lab-axes" id="studioEaepRdmAxes"></span></div>
     <p id="studioEaepRdmEaText" class="rf-example-facts"></p>
@@ -13842,7 +13859,8 @@ window.studioInstallGroundTerrain = studioInstallGroundTerrain;
 
 /* EA x EP range-Doppler lab. Data: STUDIO_EAEP_RDM_LAB from eccm_sandbox.ew.eaep_rdm_lab, a sealed
  * matrix of computed maps (one shared IQ model, same seeds per pair). Nothing is recomputed here.
- * Flow: pick a jammer and see the harm (protection starts at "none"), then try protections.
+ * Flow: pick a jammer and see the harm (protection starts at "none"), then try protections, then
+ * compare any two of clean / jammed / protected as A | B (or blink between them).
  */
 (function () {
   "use strict";
@@ -13908,26 +13926,65 @@ window.studioInstallGroundTerrain = studioInstallGroundTerrain;
       `${c.false_detections} false (was ${b.false_detections}).`;
   }
 
+  // Step 3: any two of the three pictures side by side, on one shared dB scale.
+  function viewKey(view, ea) { return view === "clean" ? "none|none" : view === "jammed" ? `${ea}|none` : `${ea}|${ep}`; }
+
+  function viewLabel(view, eaT, epT) {
+    if (view === "clean") return "Clean: no jamming";
+    if (view === "jammed") return eaT.tid === "none" ? "No jamming selected" : `Jammed: ${eaT.label}`;
+    return epT.tid === "none" ? "No protection picked yet" : `Protected: ${epT.label}`;
+  }
+
+  function statsHtml(cell) {
+    const tgt = cell.target_detected ? '<span class="found">target found</span>' : '<span class="lost">target lost</span>';
+    return `SINR ${db(cell.sinr_db)} · ${tgt} · ${cell.false_detections} false`;
+  }
+
+  function showMap(slot, view, ea, eaT, epT) {
+    const key = viewKey(view, ea), cell = lab.cells[key], fig = $(`studioEaepRdm${slot}Fig`);
+    draw($(`studioEaepRdm${slot}`), key);
+    $(`studioEaepRdm${slot}Cap`).textContent = viewLabel(view, eaT, epT);
+    $(`studioEaepRdm${slot}Stats`).innerHTML = statsHtml(cell);
+    fig.dataset.view = view;
+    if (view === "protected" && ep !== "none") fig.dataset.verdict = cell.verdict; else delete fig.dataset.verdict;
+  }
+
   function render() {
     const ea = eaSelect.value, keyB = `${ea}|none`, keyC = `${ea}|${ep}`;
     const a = lab.cells["none|none"], b = lab.cells[keyB], c = lab.cells[keyC];
     const eaT = lab.ea.find(t => t.tid === ea), epT = lab.ep.find(t => t.tid === ep);
-    draw($("studioEaepRdmA"), "none|none");
-    draw($("studioEaepRdmB"), keyB);
-    draw($("studioEaepRdmC"), keyC);
+    if (ep === "none" && compare.includes("protected")) compare = "clean|jammed";
+    let [left, right] = compare.split("|");
+    if (blink) left = right;
+    showMap("A", left, ea, eaT, epT);
+    showMap("B", right, ea, eaT, epT);
+    $("studioEaepRdmBFig").hidden = blink;
     $("studioEaepRdmHarm").textContent = harmText(a, b, eaT);
     $("studioEaepRdmHarm").classList.toggle("rdm-lab-harm-none", ea === "none");
     const badge = $("studioEaepRdmVerdict");
     badge.textContent = VERDICT[c.verdict] || c.verdict;
     badge.dataset.verdict = c.verdict;
     $("studioEaepRdmFix").textContent = fixText(b, c, epT);
-    $("studioEaepRdmBCap").textContent = ea === "none" ? "B · No jamming" : `B · Jammed: the harm`;
-    $("studioEaepRdmCCap").textContent = ep === "none" ? "C · No protection yet (same as B)" : `C · Jammed + ${epT.label}`;
-    $("studioEaepRdmCFig").dataset.verdict = c.verdict;
     epGroup.querySelectorAll("button").forEach(btn => btn.setAttribute("aria-checked", String(btn.value === ep)));
+    cmpGroup.querySelectorAll("button").forEach(btn => {
+      btn.setAttribute("aria-checked", String(btn.value === compare));
+      btn.disabled = ep === "none" && btn.value.includes("protected");
+      btn.title = btn.disabled ? "Pick a protection in step 2 first" : "";
+    });
+    const swap = $("studioEaepRdmSwap");
+    swap.setAttribute("aria-pressed", String(blink));
+    swap.textContent = blink ? "⇄ Showing B: tap for A | B" : "⇄ Blink A ↔ B";
     $("studioEaepRdmEaText").textContent = `EA · ${eaT.label}: ${eaT.summary} Limitation: ${eaT.limitation}`;
     $("studioEaepRdmEpText").textContent = ep === "none" ? "" : `EP · ${epT.label}: ${epT.summary} Limitation: ${epT.limitation}`;
   }
+
+  const cmpGroup = $("studioEaepRdmCmp");
+  let compare = "clean|jammed", blink = false;
+  cmpGroup.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
+    if (btn.disabled) return;
+    compare = btn.value; blink = false; render();
+  }));
+  $("studioEaepRdmSwap").addEventListener("click", () => { blink = !blink; render(); });
 
   eaSelect.replaceChildren(...lab.ea.map(t => {
     const o = document.createElement("option"); o.value = t.tid; o.textContent = t.label; return o;
@@ -13936,7 +13993,8 @@ window.studioInstallGroundTerrain = studioInstallGroundTerrain;
     const btn = document.createElement("button");
     btn.type = "button"; btn.value = t.tid; btn.setAttribute("role", "radio");
     btn.textContent = t.tid === "none" ? "None" : t.label;
-    btn.addEventListener("click", () => { ep = t.tid; render(); });
+    // Picking a protection jumps to Jammed | Protected, so its effect is in front of you.
+    btn.addEventListener("click", () => { ep = t.tid; compare = ep === "none" ? "clean|jammed" : "jammed|protected"; blink = false; render(); });
     return btn;
   }));
   eaSelect.value = lab.ea.length > 1 ? lab.ea[1].tid : lab.ea[0].tid;
@@ -13947,7 +14005,7 @@ window.studioInstallGroundTerrain = studioInstallGroundTerrain;
     `Range 0–${(lab.range_bins * lab.range_bin_m / 1000).toFixed(2)} km left to right · velocity ±${vmax.toFixed(0)} m/s bottom to top`;
   $("studioEaepRdmModel").textContent = `Model: ${lab.model} ${lab.limitation}`;
   // A new jammer starts unprotected, so its harm is visible before any EP is tried.
-  eaSelect.addEventListener("change", () => { ep = "none"; render(); });
+  eaSelect.addEventListener("change", () => { ep = "none"; compare = "clean|jammed"; blink = false; render(); });
   render();
 })();
 
