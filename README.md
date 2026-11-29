@@ -74,10 +74,11 @@ The staging tool checks media hashes, updates each lesson's narration
 credit and transcript, and versions the media URLs so the browser fetches
 matching captions and audio. Review the overlay on a local copy of the
 site before publishing. Keep reference recordings and model files private.
+Pass `--append-new` when the selected release includes reviewed lessons
+that do not yet have a card on the source page.
 
 The [personalized narration pilot](docs/LEARN_PERSONAL_NARRATION_PLAN.md)
-describes how an invited learner could try their own narration in the
-same player.
+describes the invite-only **Hear it in my voice** preview.
 
 ### Site checks
 

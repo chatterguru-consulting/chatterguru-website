@@ -125,6 +125,19 @@ class StageLearningReleaseTests(unittest.TestCase):
             stage_release(self.site, [self.first], self.out)
         self.assertEqual(saved.read_text(encoding="utf-8"), "keep")
 
+    def test_appends_new_lesson_only_when_requested(self) -> None:
+        new = self.root / "new"
+        _example_lesson(new, "noise", "Measure noise", "AI voice")
+        with self.assertRaisesRegex(ValueError, "No Learn card for noise"):
+            stage_release(self.site, [new, self.first], self.out)
+
+        stage_release(self.site, [new, self.first], self.out, append_new=True)
+        manifest = json.loads((self.out / "assets/learn/lessons.json").read_text(encoding="utf-8"))
+        self.assertEqual([lesson["id"] for lesson in manifest["lessons"]], ["average", "noise"])
+        rendered = (self.out / "s3-learn.html").read_text(encoding="utf-8")
+        self.assertLess(rendered.index('id="lesson-average"'), rendered.index('id="lesson-noise"'))
+        self.assertNotIn("old line card", rendered)
+
 
 if __name__ == "__main__":
     unittest.main()

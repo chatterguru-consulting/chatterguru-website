@@ -118,7 +118,14 @@ def _lesson_card(lesson: Lesson, indent: str) -> str:
     return "".join(f"{indent}{line}\n" for line in lines)
 
 
-def _stage_page(page: str, selected: dict[str, Lesson]) -> tuple[str, list[Lesson]]:
+def _stage_page(page: str, selected: dict[str, Lesson], *, append_new: bool = False) -> tuple[str, list[Lesson]]:
+    original_cards = list(CARD.finditer(page))
+    known = {match["id"] for match in original_cards}
+    missing = selected.keys() - known
+    if missing and (not append_new or not original_cards):
+        raise ValueError(f"No Learn card for {', '.join(sorted(missing))}")
+    new_lessons = [lesson for lesson_id, lesson in selected.items() if lesson_id in missing]
+    last_card = original_cards[-1].start() if original_cards else -1
     seen: set[str] = set()
     ordered = []
 
@@ -128,15 +135,13 @@ def _stage_page(page: str, selected: dict[str, Lesson]) -> tuple[str, list[Lesso
             raise ValueError(f"Duplicate Learn card for {lesson_id}")
         seen.add(lesson_id)
         lesson = selected.get(lesson_id)
-        if lesson is None:
-            return ""
-        ordered.append(lesson)
-        return _lesson_card(lesson, match["indent"])
+        cards = [lesson] if lesson is not None else []
+        if match.start() == last_card:
+            cards.extend(new_lessons)
+        ordered.extend(cards)
+        return "".join(_lesson_card(card, match["indent"]) for card in cards)
 
     page = CARD.sub(replace_card, page)
-    missing = selected.keys() - seen
-    if missing:
-        raise ValueError(f"No Learn card for {', '.join(sorted(missing))}")
 
     def replace_watch(match: re.Match) -> str:
         targets = [link["id"] for link in LINK.finditer(match["links"])]
@@ -161,7 +166,7 @@ def _stage_page(page: str, selected: dict[str, Lesson]) -> tuple[str, list[Lesso
     return page, ordered
 
 
-def stage_release(site_root: Path, lesson_dirs: list[Path], out: Path) -> Path:
+def stage_release(site_root: Path, lesson_dirs: list[Path], out: Path, *, append_new: bool = False) -> Path:
     """Write the Learn page and selected assets into a new overlay directory."""
     if out.exists() or out.is_symlink():
         raise ValueError("The output directory must be new")
@@ -173,7 +178,8 @@ def stage_release(site_root: Path, lesson_dirs: list[Path], out: Path) -> Path:
         selected[lesson.id] = lesson
     if not selected:
         raise ValueError("Select at least one lesson directory")
-    page, ordered = _stage_page((site_root / "s3-learn.html").read_text(encoding="utf-8"), selected)
+    page, ordered = _stage_page((site_root / "s3-learn.html").read_text(encoding="utf-8"), selected,
+                                append_new=append_new)
     credits = {lesson.entry["voice"] for lesson in ordered}
     credit = next(iter(credits)) if len(credits) == 1 else "See the narration credit on each lesson."
     catalog = {"schema": SCHEMA, "voice": credit, "lessons": [lesson.entry for lesson in ordered]}
@@ -200,9 +206,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--site-root", type=Path, required=True)
     parser.add_argument("--lesson-dir", type=Path, action="append", required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--append-new", action="store_true", help="Append reviewed lessons without an existing Learn card")
     args = parser.parse_args(argv)
     try:
-        stage_release(args.site_root, args.lesson_dir, args.out)
+        stage_release(args.site_root, args.lesson_dir, args.out, append_new=args.append_new)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(f"Staged reviewed Learn overlay in {args.out}")
