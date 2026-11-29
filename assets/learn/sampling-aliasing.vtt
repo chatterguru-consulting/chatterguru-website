@@ -1,0 +1,21 @@
+WEBVTT
+
+1
+00:00:00.180 --> 00:00:03.540
+Here is a five hertz wave in a synthetic example.
+
+2
+00:00:03.680 --> 00:00:09.860
+Take four samples per second and look at the dots, since those are the only values the sampler keeps.
+
+3
+00:00:10.300 --> 00:00:13.360
+A one hertz wave passes through the same dots.
+
+4
+00:00:13.500 --> 00:00:16.280
+This ambiguity is called aliasing.
+
+5
+00:00:16.420 --> 00:00:22.520
+To distinguish the waves by sampling alone, the signal band must stay below half the sampling rate.
