@@ -27,6 +27,61 @@ Open [the local homepage](http://127.0.0.1:8000/). Use the server for the 3D sce
 
 ## Validate before publishing
 
+### Replace lesson narration
+
+Use one WAV, MP3, or M4A recording per lesson from a source cleared for
+website publication. The [Radar repository's lesson builder](https://github.com/chatterguru-consulting/chatterguru-radar-eccm-sandbox/pull/1918)
+accepts the audio and a same-named JSON file containing a `cues` array.
+Each cue records the caption sentence and its measured times in the new
+recording, using seconds from the beginning of that file.
+
+```json
+{"cues": [{"text": "First caption sentence.", "start_s": 0.2, "end_s": 2.4}]}
+```
+
+Run the builder from the Radar repository and write to a fresh staging
+directory.
+
+```bash
+PYTHONPATH=src python scripts/build_learning_videos.py \
+  --out ../lesson-preview --narration-dir ../approved-narration \
+  --narration-credit "Narration credit"
+```
+
+Review each rebuilt MP4, audio-only M4A, caption track, and poster
+before copying the staged outputs into `assets/learn/`. For a pilot,
+`--only <lesson-id>` writes a manifest for the selected lessons. Preserve
+the other lesson entries if you use a partial build. Carry the narration
+credit into `lessons.json` and match the disclosure on the Learn page
+to the published audio.
+
+### Stage a Learn release
+
+Use [local narration](https://github.com/chatterguru-consulting/chatterguru-radar-eccm-sandbox/pull/1918)
+to build each lesson you want to review. Then stage that selection from the
+website checkout. Each input directory should contain one lesson's manifest,
+video, audio, captions, and poster.
+
+```sh
+python -B tools/stage_learning_release.py --site-root . \
+  --lesson-dir ../association-preview/lesson \
+  --lesson-dir ../waveform-preview/lesson \
+  --out ../learn-release-overlay
+```
+
+The new overlay contains the Learn page and only the selected lessons.
+The staging tool checks media hashes, updates each lesson's narration
+credit and transcript, and versions the media URLs so the browser fetches
+matching captions and audio. Review the overlay on a local copy of the
+site before publishing. Keep reference recordings and model files private.
+Pass `--append-new` when the selected release includes reviewed lessons
+that do not yet have a card on the source page.
+
+The [personalized narration pilot](docs/LEARN_PERSONAL_NARRATION_PLAN.md)
+describes the invite-only **Hear it in my voice** preview.
+
+### Site checks
+
 ```bash
 python -B -m unittest discover -s tools
 python -B tools/verify_s3_preview.py . --bundle demos/s3/recorded-crossing

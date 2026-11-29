@@ -1,0 +1,17 @@
+WEBVTT
+
+1
+00:00:00.180 --> 00:00:03.800
+One thermometer reading can land above or below the true temperature.
+
+2
+00:00:03.940 --> 00:00:09.500
+Averaging repeated readings reduces random spread when the errors are independent and centred around zero.
+
+3
+00:00:09.940 --> 00:00:14.060
+The random spread of the average falls with the square root of the number of readings.
+
+4
+00:00:14.200 --> 00:00:18.700
+A thermometer that reads one degree high keeps that offset, even after averaging.

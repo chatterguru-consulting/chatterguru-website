@@ -1,0 +1,33 @@
+WEBVTT
+
+1
+00:00:00.180 --> 00:00:04.400
+Every scan, a tracker must decide which new plot belongs to which track.
+
+2
+00:00:04.540 --> 00:00:10.360
+The dashed circles show where each track expects its target, one standard deviation wide.
+
+3
+00:00:10.800 --> 00:00:13.860
+Greedy nearest neighbour serves the tracks one at a time.
+
+4
+00:00:14.000 --> 00:00:19.520
+Track one takes its closest plot, which leaves track two with a plot far outside its expectation.
+
+5
+00:00:19.660 --> 00:00:22.960
+The total statistical cost is 13.3.
+
+6
+00:00:23.400 --> 00:00:33.460
+Global nearest neighbour solves every pairing at once, with the Hungarian algorithm, and picks the set with the lowest total cost, 3.7 here.
+
+7
+00:00:33.600 --> 00:00:35.900
+Each track keeps its own target.
+
+8
+00:00:36.040 --> 00:00:39.260
+This is the one-to-one matching in the learning roadmap.

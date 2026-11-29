@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#0b6d82">
   <link rel="stylesheet" href="assets/site.css?v=2026-11-20">
   <link rel="stylesheet" href="assets/s3-engineering-reference.css">
-  <link rel="stylesheet" href="assets/s3-learn.css">
+  <link rel="stylesheet" href="assets/s3-learn.css?v=2026-11-28">
   <script src="assets/site.js?v=2026-11-20" defer></script>
   <script src="assets/s3-learn.js" defer></script>
 </head>
@@ -42,8 +42,72 @@
         <h1 id="learn-title">Learn sensor physics</h1>
         <p>Make a prediction, change one thing, and see what the sensor does. Then follow the math into the engineering reference or open a scene in Studio.</p>
         <div class="hero-actions">
-          <a class="button" href="#sar-lab">Try the SAR lesson</a>
+          <a class="button" href="#lessons">Watch the video lessons</a>
+          <a class="button secondary" href="#sar-lab">Try the SAR lesson</a>
           <a class="button secondary" href="#curriculum">See the learning roadmap</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="lessons" aria-labelledby="lessons-title">
+      <div class="section-inner">
+        <div class="section-heading">
+          <h2 id="lessons-title">Watch the video lessons</h2>
+          <p>Short narrated lessons with captions. Every number on screen comes from the S³ code when the lesson is built, so the lessons match what Studio runs. Each lesson lists its narration credit.</p>
+        </div>
+        <div class="learn-videos">
+          <article class="learn-video" id="lesson-nlfm">
+            <video controls preload="none" playsinline poster="assets/learn/nlfm.jpg?v=dede15277a872315"
+                   width="960" height="540" aria-describedby="lesson-nlfm-summary lesson-nlfm-voice">
+              <source src="assets/learn/nlfm.mp4?v=e949f9084efb1892" type="video/mp4">
+              <track kind="captions" src="assets/learn/nlfm.vtt?v=b7d824a1cbc35722" srclang="en" label="English" default>
+            </video>
+            <p class="learn-video-meta">Signal and waveform physics · 0:54</p>
+            <h3>Nonlinear FM: sidelobes and matched filtering</h3>
+            <p id="lesson-nlfm-summary">Compare sidelobes and receiver-window loss in a synthetic pulse-compression example.</p>
+            <p id="lesson-nlfm-voice">AI-synthesized narration based on the Chatterguru founder’s voice, used with permission.</p>
+            <p class="learn-video-links"><a href="assets/learn/nlfm.m4a?v=54f209548df1ed8b">Listen to the audio only</a></p>
+            <details class="learn-transcript"><summary>Read the transcript</summary><p>Pulse compression turns a long chirp into a sharp peak. A plain linear chirp, though, leaves sidelobes only about 13 decibels down, enough to hide a small target next to a large one.</p><p>The usual fix is a window on the receive filter. Sidelobes drop a long way, but the filter no longer matches the pulse, and you give up about 1.4 decibels of signal to noise.</p><p>Nonlinear FM tapers the transmitted spectrum instead. The sweep slows down near the centre frequency and speeds up at the edges, so the pulse spends more energy in the middle of the band.</p><p>The matched filter is still matched. Sidelobes fall to about 33 decibels without the receiver mismatch loss in this example. Doppler tolerance is a separate check. A moving object can shift the echo frequency and change the compressed response.</p></details>
+          </article>
+          <article class="learn-video" id="lesson-nearest-neighbour">
+            <video controls preload="none" playsinline poster="assets/learn/nearest-neighbour.jpg?v=7b2111b47f3f424f"
+                   width="960" height="540" aria-describedby="lesson-nearest-neighbour-summary lesson-nearest-neighbour-voice">
+              <source src="assets/learn/nearest-neighbour.mp4?v=ab8a83dc3e74639d" type="video/mp4">
+              <track kind="captions" src="assets/learn/nearest-neighbour.vtt?v=ad8cc015c3ec143f" srclang="en" label="English" default>
+            </video>
+            <p class="learn-video-meta">Detection and tracking · 0:40</p>
+            <h3>Greedy versus one-to-one track association</h3>
+            <p id="lesson-nearest-neighbour-summary">Why solving all pairings at once keeps crossing tracks on their own targets.</p>
+            <p id="lesson-nearest-neighbour-voice">AI-synthesized narration based on the Chatterguru founder’s voice, used with permission.</p>
+            <p class="learn-video-links"><a href="assets/learn/nearest-neighbour.m4a?v=caaca075c7dab5c8">Listen to the audio only</a></p>
+            <details class="learn-transcript"><summary>Read the transcript</summary><p>Every scan, a tracker must decide which new plot belongs to which track. The dashed circles show where each track expects its target, one standard deviation wide.</p><p>Greedy nearest neighbour serves the tracks one at a time. Track one takes its closest plot, which leaves track two with a plot far outside its expectation. The total statistical cost is 13.3.</p><p>Global nearest neighbour solves every pairing at once, with the Hungarian algorithm, and picks the set with the lowest total cost, 3.7 here. Each track keeps its own target. This is the one-to-one matching in the learning roadmap.</p></details>
+          </article>
+          <article class="learn-video" id="lesson-sampling-aliasing">
+            <video controls preload="none" playsinline poster="assets/learn/sampling-aliasing.jpg?v=144c5d60d6d238ce"
+                   width="960" height="540" aria-describedby="lesson-sampling-aliasing-summary lesson-sampling-aliasing-voice">
+              <source src="assets/learn/sampling-aliasing.mp4?v=0bc205932d547e0a" type="video/mp4">
+              <track kind="captions" src="assets/learn/sampling-aliasing.vtt?v=be93141f653ee29a" srclang="en" label="English" default>
+            </video>
+            <p class="learn-video-meta">Signal and waveform physics · 0:23</p>
+            <h3>Sampling and aliasing</h3>
+            <p id="lesson-sampling-aliasing-summary">See how two waves can produce identical points when sampled at the same rate.</p>
+            <p id="lesson-sampling-aliasing-voice">AI-synthesized narration based on the Chatterguru founder’s voice, used with permission.</p>
+            <p class="learn-video-links"><a href="assets/learn/sampling-aliasing.m4a?v=5a252f9b24584370">Listen to the audio only</a></p>
+            <details class="learn-transcript"><summary>Read the transcript</summary><p>Here is a five hertz wave in a synthetic example. Take four samples per second and look at the dots, since those are the only values the sampler keeps.</p><p>A one hertz wave passes through the same dots. This ambiguity is called aliasing. To distinguish the waves by sampling alone, the signal band must stay below half the sampling rate.</p></details>
+          </article>
+          <article class="learn-video" id="lesson-noise-averaging">
+            <video controls preload="none" playsinline poster="assets/learn/noise-averaging.jpg?v=9ed8c79d279181be"
+                   width="960" height="540" aria-describedby="lesson-noise-averaging-summary lesson-noise-averaging-voice">
+              <source src="assets/learn/noise-averaging.mp4?v=14b94893ebc556ba" type="video/mp4">
+              <track kind="captions" src="assets/learn/noise-averaging.vtt?v=3a6601adfe36bdb6" srclang="en" label="English" default>
+            </video>
+            <p class="learn-video-meta">Measurement foundations · 0:19</p>
+            <h3>What averaging does to measurement noise</h3>
+            <p id="lesson-noise-averaging-summary">Use repeated temperature readings to compare random spread with fixed bias.</p>
+            <p id="lesson-noise-averaging-voice">AI-synthesized narration based on the Chatterguru founder’s voice, used with permission.</p>
+            <p class="learn-video-links"><a href="assets/learn/noise-averaging.m4a?v=473a6d6daef58a52">Listen to the audio only</a></p>
+            <details class="learn-transcript"><summary>Read the transcript</summary><p>One thermometer reading can land above or below the true temperature. Averaging repeated readings reduces random spread when the errors are independent and centred around zero.</p><p>The random spread of the average falls with the square root of the number of readings. A thermometer that reads one degree high keeps that offset, even after averaging.</p></details>
+          </article>
         </div>
       </div>
     </section>
@@ -91,8 +155,8 @@
           <p>The engineering reference covers selected foundations. Each series below has a concrete next lesson that connects an observable effect to an equation and a check.</p>
         </div>
         <ul class="learn-curriculum">
-          <li><h3>Signal and waveform physics</h3><p><strong>Read now.</strong> Pulse compression, sampling, and range–Doppler maps.</p><p><strong>Next lessons.</strong> Rectangular pulses, up/down linear chirps, nonlinear chirps, stepped frequency, and phase coding. Compare their matched responses and show where each sampled or stepped workflow applies.</p><a href="s3-engineering-reference.html#echoes">Start with echoes</a></li>
-          <li><h3>Detection and tracking</h3><p><strong>Read now.</strong> Local thresholding, plots, and the scan Kalman model.</p><p><strong>Next lessons.</strong> Uncertainty ellipses, gating, and two crossing objects. Compare nearest-neighbor and one-to-one matching, then introduce maneuver and probabilistic association references.</p><a href="s3-engineering-reference.html#detection">Start with plots and tracks</a></li>
+          <li><h3>Signal and waveform physics</h3><p><strong>Read now.</strong> Pulse compression, sampling, and range–Doppler maps.</p><p><strong>Watch now.</strong> <a href="#lesson-nlfm">Nonlinear FM: sidelobes and matched filtering</a>.</p><p><strong>Next lessons.</strong> Rectangular pulses, up/down linear chirps, stepped frequency, and phase coding. Compare their matched responses and show where each sampled or stepped workflow applies.</p><a href="s3-engineering-reference.html#echoes">Start with echoes</a></li>
+          <li><h3>Detection and tracking</h3><p><strong>Read now.</strong> Local thresholding, plots, and the scan Kalman model.</p><p><strong>Watch now.</strong> <a href="#lesson-nearest-neighbour">Greedy versus one-to-one track association</a>.</p><p><strong>Next lessons.</strong> Uncertainty ellipses, gating, and two crossing objects, then maneuver and probabilistic association references.</p><a href="s3-engineering-reference.html#detection">Start with plots and tracks</a></li>
           <li><h3>Resource management</h3><p><strong>Next lessons.</strong> Allocate a shared clock across a synthetic survey. Use a timeline to show task requests, finite capacity, priority, deadlines, and the effects of deferring work.</p></li>
           <li><h3>RF interference and receiver resilience</h3><p><strong>Next lessons.</strong> Learn the vocabulary behind electronic counter-countermeasures (ECCM). Use an offline coexistence example to separate noise, clutter, and interference and compare how a receiver measurement changes under a controlled disturbance.</p></li>
           <li><h3>Scene generation and RF scattering</h3><p><strong>Read now.</strong> Shared geometry, terrain, and time.</p><p><strong>Next lessons.</strong> Build a point, a surface patch, and a synthetic terrain scene. Compare statistical clutter with scene-generated echoes using the same view and explain which material and motion assumptions change the result.</p><a href="s3-engineering-reference.html#world">Start with the shared world</a></li>

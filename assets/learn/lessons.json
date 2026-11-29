@@ -1,0 +1,145 @@
+{
+  "schema": "s3-learning-videos-v1",
+  "voice": "AI-synthesized narration based on the Chatterguru founder’s voice, used with permission.",
+  "lessons": [
+    {
+      "id": "nlfm",
+      "title": "Nonlinear FM: sidelobes and matched filtering",
+      "summary": "Compare sidelobes and receiver-window loss in a synthetic pulse-compression example.",
+      "roadmap": "Signal and waveform physics",
+      "voice": "AI-synthesized narration based on the Chatterguru founder’s voice, used with permission.",
+      "duration_s": 53.7,
+      "transcript": [
+        "Pulse compression turns a long chirp into a sharp peak. A plain linear chirp, though, leaves sidelobes only about 13 decibels down, enough to hide a small target next to a large one.",
+        "The usual fix is a window on the receive filter. Sidelobes drop a long way, but the filter no longer matches the pulse, and you give up about 1.4 decibels of signal to noise.",
+        "Nonlinear FM tapers the transmitted spectrum instead. The sweep slows down near the centre frequency and speeds up at the edges, so the pulse spends more energy in the middle of the band.",
+        "The matched filter is still matched. Sidelobes fall to about 33 decibels without the receiver mismatch loss in this example. Doppler tolerance is a separate check. A moving object can shift the echo frequency and change the compressed response."
+      ],
+      "files": {
+        "video": {
+          "name": "nlfm.mp4",
+          "bytes": 702657,
+          "sha256": "e949f9084efb1892302fb67edf4b3107013cda37b6b57977a096caf3278a0e2b"
+        },
+        "audio": {
+          "name": "nlfm.m4a",
+          "bytes": 443647,
+          "sha256": "54f209548df1ed8bfb4b6cfd8a803258949d21a819ae1ca356e70673cc763c12"
+        },
+        "captions": {
+          "name": "nlfm.vtt",
+          "bytes": 1129,
+          "sha256": "b7d824a1cbc35722a506fa610f16910aab0159154a3c84f771acda096b349832"
+        },
+        "poster": {
+          "name": "nlfm.jpg",
+          "bytes": 48548,
+          "sha256": "dede15277a872315436653d42894fa04a9461d143e95b67a2ff4cfc162545ea3"
+        }
+      }
+    },
+    {
+      "id": "nearest-neighbour",
+      "title": "Greedy versus one-to-one track association",
+      "summary": "Why solving all pairings at once keeps crossing tracks on their own targets.",
+      "roadmap": "Detection and tracking",
+      "voice": "AI-synthesized narration based on the Chatterguru founder’s voice, used with permission.",
+      "duration_s": 39.7,
+      "transcript": [
+        "Every scan, a tracker must decide which new plot belongs to which track. The dashed circles show where each track expects its target, one standard deviation wide.",
+        "Greedy nearest neighbour serves the tracks one at a time. Track one takes its closest plot, which leaves track two with a plot far outside its expectation. The total statistical cost is 13.3.",
+        "Global nearest neighbour solves every pairing at once, with the Hungarian algorithm, and picks the set with the lowest total cost, 3.7 here. Each track keeps its own target. This is the one-to-one matching in the learning roadmap."
+      ],
+      "files": {
+        "video": {
+          "name": "nearest-neighbour.mp4",
+          "bytes": 422098,
+          "sha256": "ab8a83dc3e74639d917d14941d56219ab8af97c55de06a19cf677bbdda057cb3"
+        },
+        "audio": {
+          "name": "nearest-neighbour.m4a",
+          "bytes": 327887,
+          "sha256": "caaca075c7dab5c8b35e82256d113a9d0da6fcc5665e3d0705794a2cc06ea441"
+        },
+        "captions": {
+          "name": "nearest-neighbour.vtt",
+          "bytes": 857,
+          "sha256": "ad8cc015c3ec143f833ca72ed94b079a7e4020819a7ea4509b8ae6c40904fc0e"
+        },
+        "poster": {
+          "name": "nearest-neighbour.jpg",
+          "bytes": 31392,
+          "sha256": "7b2111b47f3f424f707b7971a16c386bd60f972576784c9059d0bdc4bbdfb6be"
+        }
+      }
+    },
+    {
+      "id": "sampling-aliasing",
+      "title": "Sampling and aliasing",
+      "summary": "See how two waves can produce identical points when sampled at the same rate.",
+      "roadmap": "Signal and waveform physics",
+      "voice": "AI-synthesized narration based on the Chatterguru founder’s voice, used with permission.",
+      "duration_s": 23.0,
+      "transcript": [
+        "Here is a five hertz wave in a synthetic example. Take four samples per second and look at the dots, since those are the only values the sampler keeps.",
+        "A one hertz wave passes through the same dots. This ambiguity is called aliasing. To distinguish the waves by sampling alone, the signal band must stay below half the sampling rate."
+      ],
+      "files": {
+        "video": {
+          "name": "sampling-aliasing.mp4",
+          "bytes": 280234,
+          "sha256": "0bc205932d547e0af2c81007ec79b75b7ef657b5740568135c082048cd777e01"
+        },
+        "audio": {
+          "name": "sampling-aliasing.m4a",
+          "bytes": 188082,
+          "sha256": "5a252f9b2458437027c7dbe575d7513adfb2d1747362174e1de195d4657c782e"
+        },
+        "captions": {
+          "name": "sampling-aliasing.vtt",
+          "bytes": 506,
+          "sha256": "be93141f653ee29a9b879cc8f16e1069fcc3c3a695d821701fab1ae25360cb2b"
+        },
+        "poster": {
+          "name": "sampling-aliasing.jpg",
+          "bytes": 48203,
+          "sha256": "144c5d60d6d238ce4a3cc3dab605a32252f7c6ccbecde45f1f6c9fd2de15ebb6"
+        }
+      }
+    },
+    {
+      "id": "noise-averaging",
+      "title": "What averaging does to measurement noise",
+      "summary": "Use repeated temperature readings to compare random spread with fixed bias.",
+      "roadmap": "Measurement foundations",
+      "voice": "AI-synthesized narration based on the Chatterguru founder’s voice, used with permission.",
+      "duration_s": 19.2,
+      "transcript": [
+        "One thermometer reading can land above or below the true temperature. Averaging repeated readings reduces random spread when the errors are independent and centred around zero.",
+        "The random spread of the average falls with the square root of the number of readings. A thermometer that reads one degree high keeps that offset, even after averaging."
+      ],
+      "files": {
+        "video": {
+          "name": "noise-averaging.mp4",
+          "bytes": 228758,
+          "sha256": "14b94893ebc556ba0b9760a89f775227c2e54306b1292d06865d599298cedcbb"
+        },
+        "audio": {
+          "name": "noise-averaging.m4a",
+          "bytes": 159664,
+          "sha256": "473a6d6daef58a5224c74c378bbbe3d6ac7e8f64b834f132a87263473cf8f172"
+        },
+        "captions": {
+          "name": "noise-averaging.vtt",
+          "bytes": 485,
+          "sha256": "3a6601adfe36bdb6fd90abadc58713c948896862b87c859283511595a44edb2b"
+        },
+        "poster": {
+          "name": "noise-averaging.jpg",
+          "bytes": 38325,
+          "sha256": "9ed8c79d279181be24af246686762de818d4ddcc4eaf1a1e06dfa0b8b93967c6"
+        }
+      }
+    }
+  ]
+}

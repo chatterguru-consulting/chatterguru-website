@@ -1,0 +1,41 @@
+WEBVTT
+
+1
+00:00:00.180 --> 00:00:03.440
+Pulse compression turns a long chirp into a sharp peak.
+
+2
+00:00:03.580 --> 00:00:13.160
+A plain linear chirp, though, leaves sidelobes only about 13 decibels down, enough to hide a small target next to a large one.
+
+3
+00:00:13.600 --> 00:00:16.420
+The usual fix is a window on the receive filter.
+
+4
+00:00:16.560 --> 00:00:25.280
+Sidelobes drop a long way, but the filter no longer matches the pulse, and you give up about 1.4 decibels of signal to noise.
+
+5
+00:00:25.720 --> 00:00:29.280
+Nonlinear FM tapers the transmitted spectrum instead.
+
+6
+00:00:29.420 --> 00:00:36.860
+The sweep slows down near the centre frequency and speeds up at the edges, so the pulse spends more energy in the middle of the band.
+
+7
+00:00:37.300 --> 00:00:39.520
+The matched filter is still matched.
+
+8
+00:00:39.660 --> 00:00:45.860
+Sidelobes fall to about 33 decibels without the receiver mismatch loss in this example.
+
+9
+00:00:46.000 --> 00:00:48.560
+Doppler tolerance is a separate check.
+
+10
+00:00:48.700 --> 00:00:53.260
+A moving object can shift the echo frequency and change the compressed response.
