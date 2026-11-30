@@ -1,0 +1,43 @@
+:root { color-scheme: dark; background: #0a1825; color: #edf4f7; font: 16px/1.45 system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #94dbdc; }
+header { display: flex; justify-content: space-between; gap: 12px; padding: 12px max(16px, calc((100vw - 1220px) / 2)); border-bottom: 1px solid #264456; color: #aec8d3; }
+main { width: min(1220px, 100% - 32px); margin: 20px auto; }
+.heading { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; align-items: end; margin-bottom: 14px; }
+h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.6rem); line-height: 1.06; }
+p { margin: 5px 0; }
+.heading p, .keys, #status, footer { color: #afc6d2; }
+button, select { font: inherit; color: inherit; background: #183447; border: 1px solid #3a5d71; border-radius: 7px; padding: 8px 12px; min-height: 44px; }
+button { cursor: pointer; }
+button[aria-pressed="true"], .primary { color: #071d24; background: #8cd9d2; border-color: #8cd9d2; font-weight: 700; }
+button:disabled { opacity: .5; cursor: default; }
+button[data-held] { background: #429995; color: #071d24; }
+button:focus-visible, select:focus-visible, .viewport:focus-visible, input:focus-visible { outline: 2px solid #eac965; outline-offset: 2px; }
+.modes { display: flex; gap: 6px; flex-wrap: wrap; }
+.cockpit, .controls { background: #112737; border: 1px solid #2d4e60; border-radius: 11px; }
+.viewport { position: relative; height: clamp(300px, 57vh, 650px); }
+#flightScene { position: absolute; inset: 0; border-radius: 10px 10px 0 0; overflow: hidden; background: #142439; }
+#flightSceneStatus { position: absolute; top: 10px; left: 10px; padding: 6px 9px; border-radius: 6px; background: #112737e8; font-size: .85rem; pointer-events: none; }
+.camera { position: absolute; top: 9px; right: 9px; }
+.telemetry { display: grid; grid-template-columns: repeat(5, 1fr); padding: 10px 14px; gap: 8px; margin: 0; }
+.telemetry dt { color: #aac4d4; font-size: .8rem; }
+.telemetry dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 650; }
+.controls { margin-top: 10px; padding: 10px; }
+.transport { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.timeline { flex: 1; min-width: 75px; }
+input[type="range"] { width: 100%; accent-color: #8cd9d2; }
+output { font-variant-numeric: tabular-nums; }
+.keys, footer { font-size: .88rem; margin-top: 8px; }
+.steering { display: grid; max-width: 620px; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.steering button { touch-action: none; user-select: none; }
+.throttle { grid-column: 1 / -1; display: grid; grid-template-columns: auto 46px 1fr; align-items: center; gap: 8px; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 560px) {
+  main { width: calc(100% - 20px); margin: 12px auto; }
+  .viewport { height: clamp(235px, 39svh, 430px); }
+  .telemetry { padding: 8px; gap: 5px; font-size: .8rem; }
+  .telemetry dt { font-size: .7rem; }
+  .steering button { font-size: .83rem; padding-inline: 3px; }
+}

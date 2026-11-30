@@ -16,6 +16,7 @@ Open [the local homepage](http://127.0.0.1:8000/). Use the server for the 3D sce
 
 - [Home](index.html) introduces the practice and links to the [capabilities](capabilities.html).
 - [S³ Studio](s3-studio.html) is the demo gallery. It links to the King Farm and South Mountain Workbench exports (`demos/s3/studio/`), three AESA search-while-track scenes (`demos/s3/aesa/`), a recorded radar replay, and the original browser explorers. The evidence labels explain what produced each view.
+- [Survey Flight](demos/s3/fly/index.html) is a browser lesson with a scripted replay and manual flight. It shares the site's pinned Cesium and fictional aircraft assets. Replay regenerates the Workbench's 7.5-second reference maneuver locally from its timed input sequence. Manual flight uses a browser implementation of the same airborne six-degree-of-freedom reference. The demo uses still air, one fictional airframe and an airborne reference plane.
 - [S³ systems engineering](s3-mbse.html) hosts the ConOps, candidate requirements, SysML-style explorer and exported evidence. The [engineering reference](s3-engineering-reference.html) adds model theory, worked examples, and a public documentation coverage catalog. See the [MBSE documentation review guide](docs/S3_MBSE_DOCUMENTATION.md) when updating either page.
 - [Learn sensor physics](s3-learn.html) opens the first interactive SAR lesson and the public learning roadmap. The [education production guide](docs/S3_EDUCATION_ROADMAP.md) links the coverage review, teaching references, and companion media plan.
 - `demos/s3/shared/` holds the phone layout every 3D scene loads: on a phone the map gets the screen, and the controls live in one Menu sheet. The radar repository's `scripts/publish_website_viewer.py` writes it.
@@ -26,6 +27,13 @@ Open [the local homepage](http://127.0.0.1:8000/). Use the server for the 3D sce
 - The site installs as an app ("Chatterguru") from a phone's browser: `manifest.webmanifest`, the icons in `assets/icons/`, and the service worker `sw.js`, which `assets/site.js` registers. The phone menu offers "Install app" where the browser supports it and the Add to Home Screen steps on iPhone. The worker keeps site pages and the pinned Cesium build on the phone, never the 3D scene pages or map tiles, and shows `offline.html` (reached only through the worker, so nothing links to it) when a page is not available offline. Change `VERSION` in `sw.js` when the site's styles or scripts change.
 
 ## Validate before publishing
+
+For Survey Flight, open the S³ Studio gallery from the local server and follow
+the Survey Flight link. Play, scrub and orbit the reference flight. Switch to
+Fly it yourself, hold and release a bank input, pause, and reset. Repeat with
+the on-screen controls at a phone viewport. When changing the flight model,
+compare every timed sample in the Workbench reference maneuver against the
+browser's position, velocity and body-to-NED quaternion.
 
 ### Replace lesson narration
 
