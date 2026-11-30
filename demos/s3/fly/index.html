@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Survey Flight Lab | Chatterguru S³</title>
+  <meta name="description" content="Watch and fly a fictional research aircraft in Chatterguru's browser flight lesson.">
+  <link rel="icon" href="../../../favicon.ico">
+  <link rel="stylesheet" href="../vendor/cesium-1.119.0/Widgets/widgets.css">
+  <link rel="stylesheet" href="flight.css">
+  <script defer src="../vendor/cesium-1.119.0/Cesium.js"></script>
+  <script defer src="flight-terrain.js"></script>
+  <script defer src="flight-scene.js"></script>
+  <script type="module" src="flight-app.mjs"></script>
+</head>
+<body>
+  <header>
+    <a href="../../../s3-studio.html">← Chatterguru S³ Studio</a>
+    <span>Flight Lab</span>
+  </header>
+  <main>
+    <div class="heading">
+      <div>
+        <h1>Survey Flight</h1>
+        <p>Fly a fictional research aircraft over the survey valley.</p>
+      </div>
+      <div class="modes" role="group" aria-label="Flight mode">
+        <button id="watch" type="button" aria-pressed="true">Watch a flight</button>
+        <button id="pilot" type="button" aria-pressed="false">Fly it yourself</button>
+      </div>
+    </div>
+    <section class="cockpit" aria-label="Flight display">
+      <div class="viewport" id="flightViewport" tabindex="0" aria-label="3D flight view">
+        <div id="flightScene"></div>
+        <div id="flightSceneStatus">Loading 3D view…</div>
+        <label class="camera"><span class="sr-only">Camera</span>
+          <select id="camera"><option value="chase">Chase view</option><option value="inspect">Inspect view</option></select>
+        </label>
+      </div>
+      <dl class="telemetry">
+        <div><dt>Airspeed</dt><dd id="airspeed">—</dd></div>
+        <div><dt>Altitude</dt><dd id="altitude">—</dd></div>
+        <div><dt>Heading</dt><dd id="heading">—</dd></div>
+        <div><dt>Bank</dt><dd id="bank">—</dd></div>
+        <div><dt>Pitch</dt><dd id="pitch">—</dd></div>
+      </dl>
+    </section>
+    <section class="controls" aria-label="Flight controls">
+      <div class="transport">
+        <button class="primary" id="play" type="button" disabled>Play flight</button>
+        <button id="reset" type="button" disabled>Reset</button>
+        <label id="timeline" class="timeline"><span class="sr-only">Replay position</span>
+          <input id="seek" type="range" min="0" max="240" value="0">
+        </label>
+        <output id="elapsed">0.0 s</output>
+      </div>
+      <div id="pilotControls" hidden>
+        <p class="keys">Arrows or numpad steer · Q/E rudder · W/S throttle · Esc pauses</p>
+        <div class="steering" aria-label="Press and hold to steer">
+          <button type="button" data-intent="left">Bank left</button>
+          <button type="button" data-intent="up">Nose up</button>
+          <button type="button" data-intent="right">Bank right</button>
+          <button type="button" data-intent="yawLeft">Rudder left</button>
+          <button type="button" data-intent="down">Nose down</button>
+          <button type="button" data-intent="yawRight">Rudder right</button>
+          <label class="throttle">Throttle <output id="power">35%</output>
+            <input id="throttle" type="range" min="0" max="100" value="35">
+          </label>
+        </div>
+      </div>
+      <p id="status" role="status">Preparing the valley…</p>
+    </section>
+    <footer>Fictional terrain and aircraft. Altitude is measured above the lesson’s reference plane. Start airborne. This preview covers flight only.</footer>
+  </main>
+</body>
+</html>
