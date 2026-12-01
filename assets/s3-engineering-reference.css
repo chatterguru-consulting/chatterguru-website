@@ -165,3 +165,62 @@
     gap: 2px;
   }
 }
+
+/* Radar coverage model guide */
+.reference-flow-wide {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.guide-figure {
+  margin: 18px 0;
+  padding: 12px;
+  border: 1px solid #d5e5e9;
+  border-radius: 8px;
+  background: #f8fbfc;
+}
+
+.guide-figure {
+  overflow-x: auto;
+}
+
+.guide-figure svg {
+  display: block;
+  width: 100%;
+  min-width: 540px;
+  max-width: 640px;
+  height: auto;
+}
+
+.guide-node rect {
+  fill: #eef6f8;
+  stroke: #167488;
+  stroke-width: 1.5;
+}
+
+.guide-node text {
+  fill: #17323e;
+  font: 700 15px system-ui, sans-serif;
+  text-anchor: middle;
+}
+
+.guide-edge path {
+  fill: none;
+  stroke: #5f6f7a;
+  stroke-width: 1.5;
+}
+
+.guide-edge text {
+  fill: #5f6f7a;
+  font: 12px system-ui, sans-serif;
+  text-anchor: middle;
+}
+
+.guide-arrowhead {
+  fill: #5f6f7a;
+}
+
+@media (max-width: 760px) {
+  .reference-flow-wide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

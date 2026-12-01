@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radar Coverage Model Guide | Chatterguru Consulting LLC</title>
+  <meta name="description" content="How the S³ radar coverage demo is computed: terrain line of sight, Earth curvature, diffraction, weather, clutter, detection, accuracy, tracking and radar time budget, with worked examples and stated limits.">
+  <link rel="canonical" href="https://www.chatterguru.com/s3-coverage-guide.html">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Chatterguru">
+  <meta name="theme-color" content="#0b6d82">
+  <link rel="stylesheet" href="assets/site.css?v=2026-11-20">
+  <link rel="stylesheet" href="assets/s3-engineering-reference.css?v=2026-12-01b">
+  <script src="assets/site.js?v=2026-11-20" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img src="assets/brochure-image.png" alt="" width="46" height="46">
+      <span>Chatterguru<small>Consulting LLC</small></span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+    <nav class="nav" id="primary-nav" aria-label="Primary navigation">
+      <a href="index.html">Home</a>
+      <a href="s3-studio.html">S³ Studio</a>
+      <a href="radar-rf-ew.html">Radar/RF</a>
+      <a href="capabilities.html">Capabilities</a>
+      <a href="about.html">Founder &amp; Lab</a>
+      <a class="nav-contact" href="contact.html">Contact</a>
+    </nav>
+    <a class="button" href="contact.html">Contact</a>
+  </header>
+
+  <main id="main">
+    <section class="reference-hero" aria-labelledby="guide-title">
+      <div class="section-inner">
+        <p class="eyebrow">Sensor Scenario Studio · Coverage &amp; performance</p>
+        <h1 id="guide-title">Radar coverage model guide</h1>
+        <p>How the South Mountain coverage demo works out where a radar can see and how well. It covers each step from terrain to track, the equation behind each map layer, a worked example for each, and what the model leaves out.</p>
+        <div class="hero-actions">
+          <a class="button" href="demos/s3/coverage/south-mountain/index.html">Open coverage in 3D</a>
+          <a class="button secondary" href="s3-engineering-reference.html">Engineering reference</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="section reference-body">
+      <div class="section-inner reference-layout">
+        <nav class="reference-nav" aria-label="Coverage guide contents">
+          <a href="#question">What it answers</a>
+          <a href="#layers">Reading the layers</a>
+          <a href="#horizon">Terrain and curvature</a>
+          <a href="#diffraction">Diffraction</a>
+          <a href="#signal">Signal and weather</a>
+          <a href="#clutter">Clutter and CFAR</a>
+          <a href="#detection">Detection and false alarms</a>
+          <a href="#accuracy">Accuracy and tracking</a>
+          <a href="#beyond">Beyond the map</a>
+          <a href="#verification">Verification</a>
+          <a href="#limits">Limits</a>
+        </nav>
+
+        <div class="reference-content">
+          <section id="question" aria-labelledby="question-title">
+            <h2 id="question-title">What the model answers</h2>
+            <p>A site planner asks three questions about a radar: where can it see, how likely is it to detect a target there, and how accurately can it then follow that target? The model answers them on a grid of bearings and ranges around the radar, at several target heights above the ground.</p>
+            <p>Each cell runs through the same chain. Every step uses synthetic, generic radar parameters on public terrain.</p>
+            <ol class="reference-flow reference-flow-wide" aria-label="Coverage prediction chain">
+              <li><strong>Terrain</strong><span>Elevation along each bearing, Earth curvature, horizon</span></li>
+              <li><strong>Propagation</strong><span>Diffraction behind ridges, rain, gas and fog loss</span></li>
+              <li><strong>Signal</strong><span>Radar equation, beam shape, ground clutter</span></li>
+              <li><strong>Detection</strong><span>Probability of detection, track start, false alarms</span></li>
+              <li><strong>Accuracy</strong><span>Measurement error and tracker error</span></li>
+              <li><strong>Time budget</strong><span>Scan time, and track load for a phased array</span></li>
+            </ol>
+            <p>The three radars in the demo are an S-band long-range surveillance radar, an X-band coastal radar and an X-band phased array (AESA) with a 120° face. Their settings are illustrative, not those of any fielded system.</p>
+          </section>
+
+          <section id="layers" aria-labelledby="layers-title">
+            <h2 id="layers-title">Reading the demo's layers</h2>
+            <dl class="reference-views">
+              <div><dt>Detection probability (Pd)</dt><dd>Chance of detecting the target in one scan. <a href="#detection">How it is computed</a>.</dd></div>
+              <div><dt>Track start probability</dt><dd>Chance of enough detections in a short window to start a track. <a href="#detection">M-of-N rule</a>.</dd></div>
+              <div><dt>Measurement accuracy</dt><dd>Expected position error of a single detection. <a href="#accuracy">Accuracy bounds</a>.</dd></div>
+              <div><dt>Tracker error (RMSE)</dt><dd>Expected error of a steady track, including coasting through missed scans. <a href="#accuracy">Tracker model</a>.</dd></div>
+              <div><dt>SINR</dt><dd>Signal to interference plus noise after processing. <a href="#clutter">Clutter and losses</a>.</dd></div>
+              <div><dt>Ground clutter-to-noise</dt><dd>Echo from the visible ground before clutter filtering. <a href="#clutter">Clutter model</a>.</dd></div>
+              <div><dt>Minimum visible altitude</dt><dd>Lowest height above ground the radar can see at that spot. <a href="#horizon">Terrain horizon</a>.</dd></div>
+              <div><dt>Hatched cells</dt><dd>Behind the ridge, but reached by diffraction over its crest. <a href="#diffraction">Diffraction</a>.</dd></div>
+            </dl>
+          </section>
+
+          <section id="horizon" aria-labelledby="horizon-title">
+            <h2 id="horizon-title">Terrain, curvature and the horizon</h2>
+            <p>The model walks outward along each bearing, reading ground height from the elevation grid. Radio waves bend slightly downward in the lower atmosphere, so the Earth is treated as larger than it is. With the standard refractivity gradient of −39 N-units per km, the factor <var>k</var> is about 4/3.</p>
+            <p class="reference-equation"><code>k = 1 / (1 + R<sub>E</sub> · (dN/dh) · 10<sup>−6</sup>) &nbsp;·&nbsp; R′ = k R<sub>E</sub></code><br>
+              <code>α<sub>g</sub>(r) = (z<sub>g</sub>(r) − z<sub>s</sub>)/r − r/(2R′)</code></p>
+            <p><var>z<sub>s</sub></var> is the antenna height above sea level, <var>z<sub>g</sub>(r)</var> the ground height at range <var>r</var>, and <var>α<sub>g</sub></var> the angle at which the radar sees that ground. The horizon at a range is the largest ground angle at any shorter range. A target is visible when its own angle is above the horizon and above the radar's lowest beam angle. The minimum visible altitude is the height where the target's angle just reaches the horizon.</p>
+            <p><strong>Worked example.</strong> With <var>k</var> = 4/3, the effective radius is about 8,504 km. At 30 km, the curved Earth drops away by <var>r</var>²/(2<var>R′</var>) ≈ 53 m below a flat-Earth line of sight. That is why a low target far away can hide below the horizon even over flat ground.</p>
+            <p><strong>Check in the demo.</strong> Click a bearing to open the profile. The dashed yellow line is the lowest visible altitude. The target line is coloured by detection probability, dashed where only diffraction reaches it, and purple where the terrain hides it.</p>
+          </section>
+
+          <section id="diffraction" aria-labelledby="diffraction-title">
+            <h2 id="diffraction-title">Diffraction over a ridge</h2>
+            <p>A ridge is not a perfect wall. Some energy bends over its crest. The model finds the crest that blocks the most along the path. It then applies the standard single knife-edge loss, using the crest's height above the straight line from radar to target, with Earth curvature added.</p>
+            <p class="reference-equation"><code>ν = h √(2r / (λ d<sub>1</sub> d<sub>2</sub>))</code><br>
+              <code>J(ν) = 6.9 + 20 log<sub>10</sub>(√((ν − 0.1)² + 1) + ν − 0.1) dB for ν &gt; −0.78, else 0</code></p>
+            <p><var>h</var> is how far the crest rises above the line of sight, <var>d<sub>1</sub></var> and <var>d<sub>2</sub></var> are the distances from radar to crest and crest to target, and <var>λ</var> is the wavelength. A radar signal crosses the crest twice, so the loss counts twice.</p>
+            <p><strong>Worked example.</strong> A crest 10 m above the line of sight, 10 km from the radar and 5 km before the target. At S-band (λ = 0.10 m), ν = 0.77 and the two-way loss is 24.8 dB. At X-band (λ = 0.032 m), ν = 1.37 and the loss is 32.2 dB. The longer wave bends over the ridge more easily, so S-band reaches further into the shadow.</p>
+            <p><strong>Check in the demo.</strong> Compare the hatched band behind the ridge for the S-band and X-band radars at a low target height.</p>
+          </section>
+
+          <section id="signal" aria-labelledby="signal-title">
+            <h2 id="signal-title">Signal strength, beam shape and weather</h2>
+            <p class="reference-equation"><code>SNR = P<sub>t</sub> G² λ² σ F<sup>4</sup> / ((4π)³ R⁴ L k T<sub>0</sub> B F<sub>n</sub>)</code><br>
+              <code>F² = exp(−2.773 ((θ − θ<sub>tilt</sub>)/θ<sub>3dB</sub>)²)</code></p>
+            <p>This is the radar range equation for one pulse: transmit power <var>P<sub>t</sub></var>, antenna gain <var>G</var>, target radar cross-section <var>σ</var>, range <var>R</var>, losses <var>L</var>, and receiver noise <var>k T<sub>0</sub> B F<sub>n</sub></var>. <var>F</var> is the elevation beam shape: strongest at the beam's tilt angle and falling off above and below it. Integrating several pulses multiplies the SNR by their number.</p>
+            <p>A target far above the beam gets an extra 40 dB loss. That creates the small low-detection ring directly over the radar: the cone of silence.</p>
+            <p>Rain, atmospheric gases and fog each add a loss in dB per km, from standard ITU-R propagation models. The radar signal goes out and back, so the loss is doubled and multiplied by the range. Rain hurts X-band much more than S-band.</p>
+            <p><strong>Check in the demo.</strong> Switch from clear air to rain and compare how far each radar's detection reaches.</p>
+          </section>
+
+          <section id="clutter" aria-labelledby="clutter-title">
+            <h2 id="clutter-title">Ground clutter, multipath and detector loss</h2>
+            <p>The ground the radar can see also echoes. Only visible ground cells contribute, and their echo grows with the grazing angle at which the beam hits the slope.</p>
+            <p class="reference-equation"><code>σ<sup>0</sup> = γ sin ψ &nbsp;·&nbsp; σ<sub>c</sub> = σ<sup>0</sup> · r θ<sub>az</sub> ΔR</code><br>
+              <code>SINR = SNR / (1 + CNR / I<sub>MTI</sub>)</code></p>
+            <p><var>γ</var> depends on the land type (forest on South Mountain), <var>ψ</var> is the grazing angle, and the clutter patch is the beam width <var>r θ<sub>az</sub></var> by one range cell <var>ΔR</var>. A moving-target filter (MTI) suppresses clutter by its improvement factor <var>I<sub>MTI</sub></var>. The model can also apply two-path multipath from a ground reflection. It is switched off over the ridges in this demo, because the single flat reflection point it assumes does not exist there.</p>
+            <p>A real detector estimates the noise level from neighbouring cells, which costs some sensitivity. For a cell-averaging CFAR with <var>N</var> reference cells:</p>
+            <p class="reference-equation"><code>α = P<sub>fa</sub><sup>−1/N</sup> − 1 &nbsp;·&nbsp; L<sub>CFAR</sub> = 10 log<sub>10</sub>(N α / −ln P<sub>fa</sub>) dB</code></p>
+            <p><strong>Worked example.</strong> With 24 reference cells and a false-alarm probability of 10<sup>−6</sup>, the loss is 1.31 dB.</p>
+          </section>
+
+          <section id="detection" aria-labelledby="detection-title">
+            <h2 id="detection-title">Detection, track start and false alarms</h2>
+            <p>Detection probability follows from SINR after the CFAR loss and the false-alarm probability, for a chosen target fluctuation model (Swerling 0 to 4). The coherently processed pulses count as one detection sample, so only scan-to-scan fluctuation is modelled.</p>
+            <p class="reference-equation"><code>Swerling 1: P<sub>d</sub> = P<sub>fa</sub><sup>1/(1 + SINR)</sup></code><br>
+              <code>P<sub>start</sub> = ∑<sub>k=M..N</sub> C(N,k) P<sub>d</sub><sup>k</sup> (1 − P<sub>d</sub>)<sup>N−k</sup></code><br>
+              <code>false alarms per hour = (beams × range cells) · P<sub>fa</sub> · 3600 / T<sub>scan</sub></code></p>
+            <p><strong>Worked example.</strong> At 13 dB SINR and <var>P<sub>fa</sub></var> = 10<sup>−6</sup>, a steady (Swerling 0) target is detected with probability 0.87, but a fluctuating (Swerling 1) target only 0.52. With a 2-of-3 track start rule and <var>P<sub>d</sub></var> = 0.8 per scan, the chance of starting a track is 0.896.</p>
+            <p><strong>Check in the demo.</strong> Compare the detection layer with the track start layer: track start falls off faster where detection is marginal.</p>
+          </section>
+
+          <section id="accuracy" aria-labelledby="accuracy-title">
+            <h2 id="accuracy-title">Measurement accuracy and tracker error</h2>
+            <p>A detection's error shrinks with signal strength, down to a floor set by the hardware. The model uses the textbook bound for range, angle and Doppler, then combines range and angle errors into a 3D position error.</p>
+            <p class="reference-equation"><code>σ<sub>R</sub> = max(ΔR/√(2·SINR), 0.05 ΔR) &nbsp;·&nbsp; σ<sub>θ</sub> = max(θ<sub>3dB</sub>/(k<sub>m</sub>√(2·SINR)), 0.02 θ<sub>3dB</sub>)</code><br>
+              <code>σ<sub>pos</sub> = √(σ<sub>R</sub>² + (r σ<sub>az</sub>)² + (r σ<sub>el</sub>)²)</code></p>
+            <p>The tracker is a steady-state alpha-beta filter whose gains follow from the target's manoeuvre level and the measurement error. A missed scan means the track coasts on its prediction, so the error grows where detection is unreliable. The demo's tracker error averages over updated and coasted scans, as a track display would show it.</p>
+            <p><strong>Check in the demo.</strong> Tracker error is low where detection is near certain and climbs sharply at the edge of coverage, where the track coasts through misses.</p>
+          </section>
+
+          <section id="beyond" aria-labelledby="beyond-title">
+            <h2 id="beyond-title">Beyond the single-radar map</h2>
+            <p>The same engine also covers three analyses that are not on the public demo yet.</p>
+            <p><strong>Radar networks.</strong> With several radars, the chance that at least one detects is <code>1 − ∏(1 − P<sub>d,i</sub>)</code>. Position errors are combined so that one radar's good range accuracy covers another's poor cross-range accuracy. The geometry factor (GDOP) shows how well the radars' viewing angles complement each other: about 1.41 for two radars looking at right angles, and very large when they look along the same line. The engine ranks candidate gap-filler sites by how much low-altitude coverage they add.</p>
+            <p><strong>Flight paths.</strong> A target flown along a 3D route is checked scan by scan against each radar, with its own viewing angle and radar cross-section. A track starts after M detections in N scans, coasts through missed scans behind terrain, and drops after too many misses.</p>
+            <figure class="guide-figure">
+              <svg viewBox="0 0 640 170" role="img" aria-labelledby="track-states-title">
+                <title id="track-states-title">Track states along a flight path: no track, confirmed, coasting and dropped</title>
+                <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" class="guide-arrowhead"/></marker></defs>
+                <g class="guide-node"><rect x="10" y="60" width="110" height="44" rx="8"/><text x="65" y="87">No track</text></g>
+                <g class="guide-node"><rect x="200" y="60" width="120" height="44" rx="8"/><text x="260" y="87">Confirmed</text></g>
+                <g class="guide-node"><rect x="400" y="60" width="110" height="44" rx="8"/><text x="455" y="87">Coasting</text></g>
+                <g class="guide-node"><rect x="400" y="124" width="110" height="40" rx="8"/><text x="455" y="149">Dropped</text></g>
+                <g class="guide-edge">
+                  <path d="M120 82H198" marker-end="url(#arrow)"/><text x="159" y="72">M of N hits</text>
+                  <path d="M320 74H398" marker-end="url(#arrow)"/><text x="359" y="66">miss</text>
+                  <path d="M400 94H322" marker-end="url(#arrow)"/><text x="361" y="112">hit</text>
+                  <path d="M455 104V122" marker-end="url(#arrow)"/><text x="465" y="117" style="text-anchor:start">too many misses</text>
+                  <path d="M400 150H260V106" marker-end="url(#arrow)"/><text x="330" y="164">M of N hits again</text>
+                </g>
+              </svg>
+            </figure>
+            <p><strong>Phased-array time budget.</strong> A phased array shares its time between searching and tracking. Each tracked target takes a short dwell at a set rate.</p>
+            <p class="reference-equation"><code>ρ<sub>track</sub> = N<sub>targets</sub> · f<sub>revisit</sub> · t<sub>dwell</sub> &nbsp;·&nbsp; demand D = ρ<sub>track</sub> + T<sub>search</sub>/T<sub>scan</sub></code><br>
+              <code>T<sub>frame</sub> = T<sub>scan</sub> if D ≤ 1, else T<sub>search</sub>/max(1 − ρ<sub>track</sub>, 0.05)</code></p>
+            <p><strong>Worked example.</strong> A search frame needs 3 s of beam time and should repeat every 6 s. Each track takes a 5 ms dwell 1.5 times a second. With 40 targets, tracking takes 30 % of the time and the demand is 80 %, so search keeps its 6 s rate. With 80 targets, tracking takes 60 %, the demand is 110 %, and the search frame stretches to 7.5 s. Slower search means fewer looks per minute, so tracker error grows. The engine can recommend a narrower search sector or a lower track rate to stay under a chosen budget. It reports the cost too: each target is then updated less often.</p>
+          </section>
+
+          <section id="verification" aria-labelledby="verification-title">
+            <h2 id="verification-title">How the numbers are checked</h2>
+            <p>A fast map is only useful if it agrees with a slower, more literal simulation. Two checks are used.</p>
+            <ol class="reference-flow" aria-label="Verification paths">
+              <li><strong>Equation tests</strong><span>Each formula against known values, such as the 1.31 dB CFAR loss, or a GDOP never below 1.41 for two radars</span></li>
+              <li><strong>Monte Carlo</strong><span>Simulated echoes and noise through a real CFAR detector and a tracker that coasts</span></li>
+              <li><strong>Coherent simulation</strong><span>Full pulse-Doppler runs over the same terrain, scored against the map</span></li>
+              <li><strong>Review</strong><span>Each change reviewed and the full test suite run before merging</span></li>
+            </ol>
+            <p>In the Monte Carlo check, simulated detection probability agrees with the prediction to within 0.05 on average. Simulated tracker error stays within 25 % of the prediction at every checkpoint. In a coherent simulation test on synthetic terrain, no target is detected in cells the map calls hidden.</p>
+          </section>
+
+          <section id="limits" aria-labelledby="limits-title">
+            <h2 id="limits-title">What the model leaves out</h2>
+            <ul class="reference-coverage">
+              <li><strong>One elevation beam</strong><span>Each radar has a single fixed elevation beam. A phased array's elevation search is counted in its time budget, not stacked into the coverage.</span></li>
+              <li><strong>One ridge at a time</strong><span>Diffraction uses the single most blocking crest. Losses over several ridges in a row are not added up.</span></li>
+              <li><strong>Uniform clutter</strong><span>Each land type has one reflectivity. There are no blind speeds and no strong single reflectors such as towers.</span></li>
+              <li><strong>Steady tracks</strong><span>Tracker error covers noise and coasting, not the lag while a target manoeuvres. For a phased array it assumes one update per search frame, not the separate track dwells.</span></li>
+              <li><strong>Analytical map</strong><span>Map cells are computed from equations, not from simulated waveforms. The checks above are what tie the two together.</span></li>
+            </ul>
+            <p>All radar settings are synthetic and educational. The terrain is USGS 3D Elevation Program data, and buildings and roads come from OpenStreetMap.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Chatterguru Consulting LLC</span>
+      <nav aria-label="Footer">
+        <a href="s3-studio.html">Sensor Scenario Studio</a>
+        <a href="s3-engineering-reference.html">Engineering reference</a>
+        <a href="systems-engineering.html">Systems Engineering</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
