@@ -19,7 +19,8 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 header { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; gap: 10px; align-items: center;
   padding: 8px 12px; background: linear-gradient(var(--panel), rgba(12,22,34,0.75)); border-bottom: 1px solid var(--line); }
 header h1 { font-size: 16px; margin: 0; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-header .back { color: var(--accent); white-space: nowrap; }
+header .back, header .guide { color: var(--accent); white-space: nowrap; }
+header .back { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 button, select { font: inherit; color: var(--text); background: #18304a; border: 1px solid #3a5a76;
   border-radius: 6px; padding: 6px 10px; min-height: 36px; }
 button[aria-pressed="true"] { background: var(--accent); color: #062026; border-color: var(--accent); font-weight: 600; }
@@ -72,6 +73,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 <header>
   <a class="back" href="../../../../s3-studio.html">Chatterguru S³ Studio</a>
   <h1 id="title">South Mountain radar coverage in 3D</h1>
+  <a class="guide" href="../../../../s3-coverage-guide.html">Model guide</a>
   <div class="toggles">
     <button id="t-panel" type="button" aria-pressed="true" aria-controls="panel">Controls</button>
     <button id="t-profile" type="button" aria-pressed="true" aria-controls="profile">Profile</button>
