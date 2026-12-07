@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Career Intel | Chatterguru Consulting LLC</title>
-  <meta name="description" content="Career Intel is a private, user-controlled job-hunting and career-exploration tool built with AI in small reviewed slices. Try Career Intel Lite right in your browser.">
+  <meta name="description" content="Career Intel is a private, user-controlled Python and Streamlit career exploration workbench built with AI in small reviewed slices.">
   <link rel="canonical" href="https://www.chatterguru.com/career-intel.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Chatterguru Consulting LLC">
   <meta property="og:title" content="Career Intel | Chatterguru Consulting LLC">
-  <meta property="og:description" content="Private, explainable job matching, pay transparency, ghost-job flags, and company discovery — try Career Intel Lite in your browser with zero uploads.">
+  <meta property="og:description" content="Private, explainable job discovery, pay transparency, ghost-job flags, and evidence-grounded resume and document studios — built with AI and verified by 1,600+ automated tests.">
   <meta property="og:url" content="https://www.chatterguru.com/career-intel.html">
-  <meta property="og:image" content="https://www.chatterguru.com/assets/og-s3-studio.jpg">
-  <meta property="og:image:alt" content="Chatterguru Consulting engineering showcase">
+  <meta property="og:image" content="https://www.chatterguru.com/assets/career-intel/workbench-discover-companies.png">
+  <meta property="og:image:alt" content="Career Intel Python and Streamlit Workbench showing the Discover Companies directory and isolated demo workspaces">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -45,38 +45,48 @@
   <main id="main">
     <section class="hero page-hero">
       <div class="hero-content">
-        <p class="eyebrow">Built with AI · Privacy-first job search</p>
-        <h1>Career Intel: set up a private, explainable job search in 5 minutes.</h1>
-        <p>Career Intel is a free, user-controlled career exploration and job-hunting tool. Define what matters to you, see plain-language explanations for why each role ranked where it did, spot evergreen or stale postings, compare posted pay honestly, and discover unfamiliar employers — all without creating an account or uploading your resume to our servers.</p>
+        <p class="eyebrow">Built with AI · Python &amp; Streamlit Workbench</p>
+        <h1>Career Intel: a private, explainable job-search workbench you set up in 5 minutes.</h1>
+        <p>Career Intel is a free, user-controlled Python and Streamlit workbench for career exploration and job hunting. Define your criteria, scan official public employer job boards (Greenhouse, Lever, Ashby, Workday, iCIMS, SuccessFactors, SmartRecruiters), see plain-language explanations for why each role ranked where it did, spot ghost-job and pay-transparency signals, and generate evidence-traced resumes, cover letters, CVs, and interview prep briefs.</p>
         <div class="hero-actions">
-          <a class="button" href="demos/career-intel-lite/index.html">Launch Career Intel Lite</a>
+          <a class="button" href="#workbench">See the full Workbench</a>
           <a class="button secondary" href="#built-with-ai">How it was built with AI</a>
           <a class="button secondary" href="#privacy">Privacy &amp; guardrails</a>
-          <a class="button secondary" href="#tiers">Web Lite vs. Desktop App</a>
+          <a class="button secondary" href="#access">Hosted demo &amp; Desktop App</a>
         </div>
       </div>
     </section>
 
-    <section class="section alt" id="try-lite">
+    <section class="section alt" id="workbench">
       <div class="section-inner">
         <div class="section-heading">
-          <p class="mini-label">Try it in your browser</p>
-          <h2>Career Intel Lite runs 100% on your device.</h2>
-          <p>Zero backend, zero tracking cookies, and zero external requests. Your search criteria and company watchlist stay strictly in your browser’s local storage and export as JSON ready for the full Desktop App.</p>
+          <p class="mini-label">Full Python / Streamlit Workbench</p>
+          <h2>No fake static pages — one real, live job-discovery and document studio.</h2>
+          <p>Every view below is captured directly from the live Python and Streamlit Workbench running in isolated Hosted Demo Mode with public starter packs.</p>
         </div>
-        <div class="featured-demo">
-          <article class="card demo-card">
-            <span class="badge preview">In-browser demo</span>
-            <h3>Career Intel Lite</h3>
-            <p>Walk through the 5-minute criteria setup using one of five starter templates (Software &amp; Data, Aerospace / RF, Healthcare / Clinical, Operations &amp; Business, or Blank), filter and rank sample public roles with transparent score breakdowns, and browse 36 curated public employers across six industries.</p>
-            <p class="meta">Demo data note: This preview ships with 10 synthetic sample job postings and 36 public curated company entries loaded strictly from this site so nothing calls third-party servers from your browser. Unposted pay is shown as unknown and never estimated.</p>
-            <a class="button" href="demos/career-intel-lite/index.html">Open Career Intel Lite</a>
+        <figure class="card" style="padding: 1rem; margin: 0 0 1.5rem;">
+          <img
+            src="assets/career-intel/workbench-discover-companies.png"
+            alt="Career Intel Python and Streamlit Workbench displaying the hosted demo notice, isolated starter workspace switcher, and the Discover Companies view with 36 curated employers across industries"
+            style="width: 100%; height: auto; border-radius: 6px; display: block;"
+          >
+          <figcaption class="meta" style="margin-top: 0.75rem;">
+            Real Workbench screenshot: isolated per-session starter workspaces (Devon Park &amp; Jordan Alvarez), 36 curated public employers across six industries, live structured job-board discovery, and the full 12-page Streamlit navigation sidebar.
+          </figcaption>
+        </figure>
+        <div class="grid">
+          <article class="card">
+            <h3>5-minute guided setup &amp; offline resume import</h3>
+            <p>Start from five public domain templates (Software &amp; Data, Aerospace / RF, Healthcare, Operations, or Blank), import a local resume (<code>.md</code>, <code>.txt</code>, <code>.docx</code>, <code>.pdf</code>) into a reviewable evidence catalog, or walk through the Criteria &amp; Lifestyle Setup Wizard.</p>
           </article>
-          <div class="step-list compact" aria-label="What you can do in 5 minutes">
-            <div class="step"><b>1. Set criteria</b><span>Pick a starter template or tune roles, skills, cities, remote preference, pay floor/target, and dealbreakers.</span></div>
-            <div class="step"><b>2. Inspect rankings</b><span>See plain-language strengths, tradeoffs, pay transparency badges, and evergreen pipeline flags on every role.</span></div>
-            <div class="step"><b>3. Discover companies</b><span>Filter curated employers by industry, size, hub metro, and remote posture, then export your profile JSON.</span></div>
-          </div>
+          <article class="card">
+            <h3>Official public job-board discovery &amp; signals</h3>
+            <p>Browse 36 curated employers or verify any official careers URL (with SSRF and aggregator guardrails), scan live structured boards, track saved searches and “new since last visit,” inspect pay transparency without guessed ranges, and flag reposted or evergreen listings.</p>
+          </article>
+          <article class="card">
+            <h3>Evidence-grounded Career Document Studio</h3>
+            <p>Generate tailored 1–2 page resumes, cover letters, full multi-page CVs, and copy-only interview prep &amp; referral briefs backed by verbatim evidence manifests, with three ATS style presets and pure-Python DOCX + PDF export verified for content parity.</p>
+          </article>
         </div>
       </div>
     </section>
@@ -86,14 +96,14 @@
         <div class="section-heading">
           <p class="mini-label">How it was built with AI</p>
           <h2>AI-assisted software engineering with deterministic tests and human gates.</h2>
-          <p>Career Intel is also Chatterguru’s live showcase of how to build reliable, user-safe software with coding agents — not as a one-shot prompt, but as disciplined systems engineering.</p>
+          <p>Career Intel is Chatterguru’s live showcase of building real, user-safe software with coding agents — engineered as small reviewed slices backed by automated verification.</p>
         </div>
         <ol class="pipeline">
           <li><strong>Written requirements</strong><span>Product requirements and vertical slices are documented first, with explicit privacy and non-fabrication boundaries.</span></li>
-          <li><strong>Small reviewed PRs</strong><span>Over 100 focused pull requests delivered one vertical slice at a time, each reviewed independently at its exact commit SHA before owner merge.</span></li>
-          <li><strong>1,600+ automated tests</strong><span>Every change keeps the full automated test suite green, including JS-to-Python ranking parity checks and adversarial claim-verifier tests.</span></li>
-          <li><strong>Fail-closed safety gates</strong><span>A private-data release scanner checks build inputs against an out-of-repo private term list and aborts on any match.</span></li>
-          <li><strong>Human approval</strong><span>Every external action — live source checks, profile edits, document saves, and optional AI calls — requires an explicit user click.</span></li>
+          <li><strong>100+ reviewed PRs</strong><span>Small, single-slice pull requests reviewed independently at exact commit SHAs before owner merge.</span></li>
+          <li><strong>1,600+ automated tests</strong><span>Every PR keeps the full suite green, including Streamlit AppTests, DOCX/PDF parity tests, and adversarial claim-verifier tests.</span></li>
+          <li><strong>Fail-closed safety gates</strong><span>An automated private-data scanner checks every release snapshot against an out-of-repo term list and aborts on any match.</span></li>
+          <li><strong>Human in the loop</strong><span>Every external action — live source scans, profile updates, document saves, and optional AI calls — requires an explicit click.</span></li>
         </ol>
       </div>
     </section>
@@ -103,51 +113,52 @@
         <div>
           <div class="section-heading">
             <p class="mini-label">Privacy &amp; no fabrication</p>
-            <h2>Designed so you never have to trust a server with your career history.</h2>
+            <h2>Built so you stay in control of your career data.</h2>
           </div>
           <div class="legend">
             <div class="card">
-              <span class="badge recorded">Zero backend for user data</span>
-              <p>Career Intel Lite stores your profile only in browser storage. The local Desktop App binds to <code>127.0.0.1</code> and keeps workspaces strictly in your OS user-data folder. Neither sends telemetry.</p>
+              <span class="badge recorded">Isolated hosted sessions</span>
+              <p>In Hosted Demo Mode, every browser visitor gets a fresh temporary workspace seeded only with public starter packs, session-scoped dashboard caching, per-session scan rate limits, and automatic expiration cleanup — with a clear notice that hosted inputs pass through server memory.</p>
             </div>
             <div class="card">
               <span class="badge preview">Offline-first rule engine</span>
-              <p>Scoring, pay transparency, freshness flags, company directory browsing, resume/cover-letter/CV drafting, and pure-Python DOCX/PDF export work completely offline with AI turned off by default.</p>
+              <p>Scoring, pay transparency, freshness flags, company directory browsing, resume/cover-letter/CV drafting, and DOCX/PDF export all run deterministically with AI turned off by default (<code>provider: none</code>).</p>
             </div>
             <div class="card">
-              <span class="badge illustrative">Optional AI with strict guardrails</span>
-              <p>In the Desktop App, you can opt in with a local model (Ollama) or your own API key (session or OS keyring only). Outbound calls show an exact “what will be sent” preview, block raw resumes and private notes, and run a rule-based verifier to catch invented numbers, dates, degrees, clearances, titles, or employers.</p>
+              <span class="badge illustrative">Optional AI with strict claim verification</span>
+              <p>When opted into locally (Ollama or your own API key in OS keyring/session memory only), outbound calls show an exact “what will be sent” preview, block raw resumes and private notes, and run a rule-based verifier flagging untraced numbers, percentages, dollar amounts, dates, degrees, certifications, clearances, titles, employers, and products.</p>
             </div>
           </div>
         </div>
         <aside class="callout">
           <h3>Informational aid only</h3>
-          <p>Career Intel is a personal organization and exploration tool — not career, legal, tax, or financial advice. It never submits applications or contacts employers automatically.</p>
-          <p>Every generated resume, cover letter, CV, or referral note is a local draft requiring your review before external use.</p>
-          <p>Interested in how Chatterguru applies these AI engineering workflows to technical products? <a href="contact.html">Get in touch</a>.</p>
+          <p>Career Intel is a personal job-search and organization aid — not career, legal, tax, or financial advice. It never submits applications or contacts employers automatically.</p>
+          <p>Every generated resume, cover letter, CV, or referral note is a draft requiring your review before external use.</p>
+          <p>Want a live walkthrough or interested in how Chatterguru builds reliable AI-assisted tools? <a href="contact.html">Get in touch</a>.</p>
         </aside>
       </div>
     </section>
 
-    <section class="section" id="tiers">
+    <section class="section" id="access">
       <div class="section-inner">
         <div class="section-heading">
-          <p class="mini-label">Two-tier distribution</p>
-          <h2>Start in the browser; move cleanly to the desktop app when you want more.</h2>
-          <p>Both tiers share the same versioned profile format, so criteria you set in Career Intel Lite carry straight over via JSON export.</p>
+          <p class="mini-label">How to run the full Workbench</p>
+          <h2>Try the hosted Workbench online or run it privately on your own computer.</h2>
+          <p>Both modes run the exact same Python and Streamlit codebase and move workspaces cleanly via portable <code>.careerbundle.zip</code> archives.</p>
         </div>
         <div class="demo-grid">
           <article class="card demo-card">
-            <span class="badge recorded">Available now</span>
-            <h3>Tier 1 — Career Intel Lite (Web)</h3>
-            <p>Instant zero-install browser experience for 5-minute criteria setup, transparent ranking over public job index snapshots, pay transparency badges, evergreen flags, and 36-employer directory browsing.</p>
-            <a class="button" href="demos/career-intel-lite/index.html">Try Career Intel Lite</a>
+            <span class="badge recorded">Live hosted Workbench</span>
+            <h3>Hosted Streamlit Workbench (Live Demo)</h3>
+            <p>Full multi-page Python/Streamlit application deployed with isolated per-session temporary workspaces, real public job-board discovery, and one-click session reset.</p>
+            <p class="meta">Hosted Streamlit Cloud / Render deployment link will be activated here right after the clean public repository snapshot is published.</p>
+            <a class="button" href="contact.html">Request a live demo link</a>
           </article>
           <article class="card demo-card">
-            <span class="badge preview">Public release preparing</span>
-            <h3>Tier 2 — Desktop App &amp; Public Code</h3>
-            <p>Double-click local app (Windows first, then macOS &amp; Linux) adding official public job-board scans (Greenhouse, Lever, Ashby, Workday, iCIMS, SuccessFactors, SmartRecruiters), offline resume import, evidence-traced Resume / Cover Letter / Full CV / Interview Prep Studio, 3 ATS DOCX &amp; PDF presets, portable <code>.careerbundle.zip</code> archives, and optional local/BYOK AI.</p>
-            <p class="meta">Signed desktop installers with published SHA-256 checksums and the clean public repository link will appear here after final license and trademark sign-off.</p>
+            <span class="badge preview">On-device privacy</span>
+            <h3>Local Desktop App &amp; Public Code</h3>
+            <p>Run the exact same full Workbench strictly on <code>127.0.0.1</code> with workspaces stored in your OS user-data folder, zero server contact for your resumes or notes, and optional local Ollama or BYOK AI.</p>
+            <p class="meta">Signed desktop installers (Windows, macOS, Linux) with published SHA-256 checksums and the clean public repository link will appear here after final license sign-off.</p>
           </article>
         </div>
       </div>
