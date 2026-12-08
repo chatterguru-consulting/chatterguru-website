@@ -1,0 +1,161 @@
+{
+  "schema": "site-control-point-audit-v1",
+  "site": "sabino_canyon_az",
+  "bundle_id": "sitev2-a0a7a8aa32bc55f6664f72bd",
+  "audit_digest": "e385d3a1e215edf013537a55cbbf5fe3911f9846952a6b6648ffc87cc868e232",
+  "vertical_datum_disclosure": {
+    "stored_vertical_datum": "NAVD88",
+    "geoid_model": "unconverted_navd88",
+    "heights_converted_to_ellipsoidal": false,
+    "note": "Terrain heights are stored in unconverted NAVD88 orthometric meters (not converted to WGS-84 ellipsoidal heights)."
+  },
+  "grid_resolutions_m": {
+    "analysis_aoi_cell_m": 10.0,
+    "display_globe_cell_m": 20.0
+  },
+  "summary": {
+    "total_marks": 6,
+    "evaluated_count": 6,
+    "all_six_marks_rmse_m": 3.5057,
+    "five_gps_obs_marks_count": 5,
+    "five_gps_obs_marks_rmse_m": 0.3554,
+    "max_abs_residual_m": 8.5504,
+    "within_2sigma_count": 6,
+    "non_gps_mark_note": "Mark CZ1864 (SAHUARO) is a historical VERTCON3/rock-outcrop scaled mark with +/-10 m published uncertainty and -8.55 m residual, which drives the all-six RMSE from 0.354 m (five GPS-OBS marks) to 3.5057 m."
+  },
+  "scope_disclaimer": "Point-specific spot-elevation agreement at six NOAA/NGS control marks checks DEM spot elevations only; it does not establish accuracy across the entire terrain grid or validate radar sensor performance.",
+  "marks": [
+    {
+      "pid": "CZ2438",
+      "designation": "NN 35",
+      "status": "evaluated",
+      "enu_m": [
+        2681.43,
+        -2018.3
+      ],
+      "curvature_drop_h0_m": 0.8837,
+      "datum_adjustment_m": 0.0,
+      "dem_elevation_m": 805.305,
+      "reference_m": 805.4,
+      "residual_m": -0.095,
+      "uncertainty_m": 0.5,
+      "z_score": 0.189,
+      "lidar_ground_m": null,
+      "dem_minus_lidar_m": null,
+      "vertical_datum": "NAVD88",
+      "source": "NOAA/NGS Datasheet (NAD 83(2011), public domain)",
+      "vert_source": "GPS OBS",
+      "order_class": "GPS-DERIVED"
+    },
+    {
+      "pid": "CZ2395",
+      "designation": "TUC",
+      "status": "evaluated",
+      "enu_m": [
+        3516.44,
+        -374.92
+      ],
+      "curvature_drop_h0_m": 0.9795,
+      "datum_adjustment_m": 0.0,
+      "dem_elevation_m": 902.875,
+      "reference_m": 902.97,
+      "residual_m": -0.095,
+      "uncertainty_m": 0.5,
+      "z_score": 0.189,
+      "lidar_ground_m": null,
+      "dem_minus_lidar_m": null,
+      "vertical_datum": "NAVD88",
+      "source": "NOAA/NGS Datasheet (NAD 83(2011), public domain)",
+      "vert_source": "GPS OBS",
+      "order_class": "GPS-DERIVED"
+    },
+    {
+      "pid": "CZ2431",
+      "designation": "NN 25",
+      "status": "evaluated",
+      "enu_m": [
+        -2767.03,
+        1253.96
+      ],
+      "curvature_drop_h0_m": 0.7234,
+      "datum_adjustment_m": 0.0,
+      "dem_elevation_m": 900.294,
+      "reference_m": 900.7,
+      "residual_m": -0.406,
+      "uncertainty_m": 0.5,
+      "z_score": 0.812,
+      "lidar_ground_m": null,
+      "dem_minus_lidar_m": null,
+      "vertical_datum": "NAVD88",
+      "source": "NOAA/NGS Datasheet (NAD 83(2011), public domain)",
+      "vert_source": "GPS OBS",
+      "order_class": "GPS-DERIVED"
+    },
+    {
+      "pid": "CZ2437",
+      "designation": "NN 34",
+      "status": "evaluated",
+      "enu_m": [
+        1984.48,
+        -2004.0
+      ],
+      "curvature_drop_h0_m": 0.6245,
+      "datum_adjustment_m": 0.0,
+      "dem_elevation_m": 804.568,
+      "reference_m": 805.0,
+      "residual_m": -0.432,
+      "uncertainty_m": 0.5,
+      "z_score": 0.863,
+      "lidar_ground_m": null,
+      "dem_minus_lidar_m": null,
+      "vertical_datum": "NAVD88",
+      "source": "NOAA/NGS Datasheet (NAD 83(2011), public domain)",
+      "vert_source": "GPS OBS",
+      "order_class": "GPS-DERIVED"
+    },
+    {
+      "pid": "CZ2433",
+      "designation": "NN 30",
+      "status": "evaluated",
+      "enu_m": [
+        -2702.35,
+        725.38
+      ],
+      "curvature_drop_h0_m": 0.6133,
+      "datum_adjustment_m": 0.0,
+      "dem_elevation_m": 878.988,
+      "reference_m": 879.5,
+      "residual_m": -0.512,
+      "uncertainty_m": 0.5,
+      "z_score": 1.024,
+      "lidar_ground_m": null,
+      "dem_minus_lidar_m": null,
+      "vertical_datum": "NAVD88",
+      "source": "NOAA/NGS Datasheet (NAD 83(2011), public domain)",
+      "vert_source": "GPS OBS",
+      "order_class": "GPS-DERIVED"
+    },
+    {
+      "pid": "CZ1864",
+      "designation": "SAHUARO",
+      "status": "evaluated",
+      "enu_m": [
+        -2581.0,
+        -3575.01
+      ],
+      "curvature_drop_h0_m": 1.5275,
+      "datum_adjustment_m": 0.0,
+      "dem_elevation_m": 842.45,
+      "reference_m": 851.0,
+      "residual_m": -8.55,
+      "uncertainty_m": 10.0,
+      "z_score": 0.855,
+      "lidar_ground_m": null,
+      "dem_minus_lidar_m": null,
+      "vertical_datum": "NAVD88",
+      "source": "NOAA/NGS Datasheet (NAD 83(1992), public domain)",
+      "vert_source": "VERTCON3",
+      "order_class": "ROCK_OUTCROP_SCALED"
+    }
+  ]
+}

@@ -1,9 +1,12 @@
-"""Generate the Python-backed S³ RF Comms & SATCOM interactive explorer.
+"""Generate the Python-backed civilian S³ RF Comms & SATCOM interactive explorer.
 
 Imports the authoritative models from chatterguru-radar-eccm-sandbox
 (eccm_sandbox.satcom.* and eccm_sandbox.comms.*), sweeps representative
-synthetic parameters, and writes a self-contained, zero-CDN HTML page to
-demos/s3/comms-satcom/index.html.
+synthetic civilian parameters, enforces verifiable full-SHA & clean-tree
+provenance, preserves explicit null metadata for inapplicable fields, and
+writes:
+  - demos/s3/comms-satcom/index.html (zero-CDN standalone page)
+  - demos/s3/comms-satcom/manifest.json (reproducible SHA-256 receipt)
 """
 
 from __future__ import annotations
@@ -12,34 +15,62 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 import numpy as np
 
+FULL_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 
-def _git_short_sha(repo: Path) -> str:
-    try:
-        out = subprocess.check_output(
-            ["git", "-C", str(repo), "rev-parse", "--short=8", "HEAD"],
-            text=True,
-            stderr=subprocess.DEVNULL,
-        ).strip()
-        return out or "unknown"
-    except Exception:
-        return "unknown"
+
+def _git_provenance(repo: Path, *, allow_dirty: bool = False) -> tuple[str, bool]:
+    """Return (full_40_char_sha, tree_clean) or raise RuntimeError."""
+    sha = subprocess.check_output(
+        ["git", "-C", str(repo), "rev-parse", "HEAD"],
+        text=True,
+        stderr=subprocess.PIPE,
+    ).strip().lower()
+    if not FULL_SHA_RE.match(sha):
+        raise RuntimeError(f"Expected 40-char git commit SHA from {repo}, got {sha!r}")
+
+    status = subprocess.check_output(
+        ["git", "-C", str(repo), "status", "--porcelain"],
+        text=True,
+        stderr=subprocess.PIPE,
+    ).strip()
+    clean = status == ""
+    if not clean and not allow_dirty:
+        raise RuntimeError(
+            f"Source repository {repo} has uncommitted changes; commit/stash first "
+            f"or pass --allow-dirty explicitly:\n{status}"
+        )
+    return sha, clean
 
 
 def _r(val: float, ndigits: int = 3) -> float:
+    """Round a finite real number; never silently coerce NaN/Inf to zero."""
     if isinstance(val, (np.floating, np.integer)):
         val = float(val)
-    if not math.isfinite(val):
-        return 0.0
+    if not isinstance(val, (int, float)) or isinstance(val, bool) or not math.isfinite(val):
+        raise ValueError(f"Non-finite or non-numeric value cannot be serialized: {val!r}")
     return round(float(val), ndigits)
 
 
-def build_dataset(radar_repo: Path) -> dict:
+def compute_payload_sha256(payload: dict) -> str:
+    """Compute canonical SHA-256 over payload excluding provenance.payload_sha256."""
+    stripped = json.loads(json.dumps(payload))
+    prov = stripped.get("provenance")
+    if isinstance(prov, dict):
+        prov.pop("payload_sha256", None)
+    canonical = json.dumps(stripped, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def build_dataset(radar_repo: Path, *, allow_dirty: bool = False) -> dict:
+    commit_sha, tree_clean = _git_provenance(radar_repo, allow_dirty=allow_dirty)
+
     src = str((radar_repo / "src").resolve())
     if src not in sys.path:
         sys.path.insert(0, src)
@@ -74,7 +105,6 @@ def build_dataset(radar_repo: Path) -> dict:
         downlink_c_over_i,
         SalehTwta,
         output_backoff_db,
-        jammed_transparent_link,
     )
     from eccm_sandbox.comms.tr38901_large_scale import (
         path_loss_db,
@@ -110,7 +140,6 @@ def build_dataset(radar_repo: Path) -> dict:
             kin0 = link_kinematics(orb, site, np.array([0.0]))
             el0 = float(kin0.elevation_deg[0])
             rng0 = float(kin0.slant_range_m[0])
-            # For GEO, sweep ground terminal latitude 0..75 deg along -110.822 W
             lats = np.linspace(0.0, 72.0, 73)
             lat_list, el_list, rng_km_list, owd_ms_list = [], [], [], []
             for lat in lats:
@@ -130,7 +159,9 @@ def build_dataset(radar_repo: Path) -> dict:
                 "site_elevation_deg": _r(el0, 2),
                 "site_slant_range_km": _r(rng0 / 1e3, 1),
                 "one_way_delay_ms": _r(one_way_delay_s(rng0) * 1e3, 2),
-                "rtt_transparent_ms": _r(round_trip_delay_s(rng0, feeder_range_m=rng0, payload="transparent") * 1e3, 2),
+                "rtt_transparent_ms": _r(
+                    round_trip_delay_s(rng0, feeder_range_m=rng0, payload="transparent") * 1e3, 2
+                ),
                 "rtt_regenerative_ms": _r(round_trip_delay_s(rng0, payload="regenerative") * 1e3, 2),
                 "max_doppler_ppm": 0.0,
                 "overhead_rate_ppm_s": 0.0,
@@ -140,13 +171,14 @@ def build_dataset(radar_repo: Path) -> dict:
                 "lat_one_way_ms": owd_ms_list,
             }
         else:
-            orb = circular_orbit(altitude_m=alt_m, inclination_deg=inc_deg, raan_deg=0.0, arg_latitude_deg=0.0)
+            orb = circular_orbit(
+                altitude_m=alt_m, inclination_deg=inc_deg, raan_deg=0.0, arg_latitude_deg=0.0
+            )
             wins = visibility_windows(orb, site, 0.0, 86400.0, min_elevation_deg=10.0)
             best = max(wins, key=lambda w: w.max_elevation_deg)
             t_grid = np.linspace(best.aos_s, best.los_s, 121)
             kin = link_kinematics(orb, site, t_grid)
             t_rel = t_grid - best.aos_s
-            # Doppler ratio = -range_rate / c (positive approaching)
             doppler_ppm = (-kin.range_rate_mps / c_mps) * 1e6
             doppler_rate_ppm_s = (-kin.range_accel_mps2 / c_mps) * 1e6
             min_rng = float(np.min(kin.slant_range_m))
@@ -163,8 +195,13 @@ def build_dataset(radar_repo: Path) -> dict:
                 "max_slant_range_km": _r(max_rng / 1e3, 1),
                 "one_way_delay_min_ms": _r(one_way_delay_s(min_rng) * 1e3, 2),
                 "one_way_delay_max_ms": _r(one_way_delay_s(max_rng) * 1e3, 2),
-                "rtt_transparent_min_ms": _r(round_trip_delay_s(min_rng, feeder_range_m=min_rng, payload="transparent") * 1e3, 2),
-                "rtt_regenerative_min_ms": _r(round_trip_delay_s(min_rng, payload="regenerative") * 1e3, 2),
+                "rtt_transparent_min_ms": _r(
+                    round_trip_delay_s(min_rng, feeder_range_m=min_rng, payload="transparent") * 1e3,
+                    2,
+                ),
+                "rtt_regenerative_min_ms": _r(
+                    round_trip_delay_s(min_rng, payload="regenerative") * 1e3, 2
+                ),
                 "max_doppler_ppm": _r(max_doppler_ppm(alt_m, 10.0), 3),
                 "overhead_rate_ppm_s": _r(overhead_doppler_rate_ppm_s(alt_m), 4),
                 "t_rel_s": [_r(x, 1) for x in t_rel],
@@ -180,7 +217,7 @@ def build_dataset(radar_repo: Path) -> dict:
     elev_grid = [5, 7, 10, 15, 20, 25, 30, 40, 50, 60, 75, 90]
     climates = {
         "arid_sw": {
-            "label": "Arid Southwest (Sabino Canyon, 830 m)",
+            "label": "Arid Southwest (32.3° N, 830 m)",
             "lat_deg": 32.313,
             "station_km": 0.83,
             "r001_mm_h": 22.0,
@@ -192,7 +229,7 @@ def build_dataset(radar_repo: Path) -> dict:
             "rho_v": 5.0,
         },
         "temperate_ma": {
-            "label": "Temperate Mid-Atlantic (Maryland, 150 m)",
+            "label": "Temperate Mid-Atlantic (39.1° N, 150 m)",
             "lat_deg": 39.12,
             "station_km": 0.15,
             "r001_mm_h": 48.0,
@@ -312,7 +349,6 @@ def build_dataset(radar_repo: Path) -> dict:
                         cloud_1pct_db=cloud_dl,
                     )
 
-                    # Uplink attenuation at uplink frequency
                     gas_ul = p676_slant_gas_attenuation_db(
                         b["f_ul_hz"], float(el), clim["pressure_hpa"], clim["temp_k"], clim["rho_v"]
                     )
@@ -359,9 +395,7 @@ def build_dataset(radar_repo: Path) -> dict:
                     e2e_t = EndToEndBudget(
                         uplink=ul_hop, downlink=dl_hop, payload="transparent", required_ebn0_db=b["req_ebn0_db"]
                     )
-                    e2e_r = EndToEndBudget(
-                        uplink=ul_hop, downlink=dl_hop, payload="regenerative"
-                    )
+                    e2e_r = EndToEndBudget(uplink=ul_hop, downlink=dl_hop, payload="regenerative")
 
                     gas_arr.append(_r(gas_dl, 2))
                     rain_arr.append(_r(rain_dl_obj.attenuation_db, 2))
@@ -386,9 +420,9 @@ def build_dataset(radar_repo: Path) -> dict:
                 }
 
     # ------------------------------------------------------------------
-    # 3. Adjacent-Satellite Interference & TWTA Power Robbing (SATCOM-S4)
+    # 3. Civilian GSO Adjacent-Satellite Coordination & TWTA Backoff
     # ------------------------------------------------------------------
-    off_axis_angles = [round(0.5 * i, 2) for i in range(2, 61)]  # 1.0 to 30.0 deg
+    off_axis_angles = [round(0.5 * i, 2) for i in range(3, 61)]  # 1.5 to 30.0 deg
     slot_seps = [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0, 6.0]
     asi_configs = {}
     for mask_name in ("S.580", "S.465"):
@@ -419,64 +453,27 @@ def build_dataset(radar_repo: Path) -> dict:
                     "topo_off_axis_deg": topo_angles,
                 }
 
-    # TWTA Jammer Power Robbing sweep (Saleh model)
-    twta = SalehTwta()
-    jc_in_grid = [float(x) for x in range(-15, 16, 2)]  # J/C from -15 to +15 dB
-    ul_ref = LinkHop(
-        eirp_dbw=74.0,
-        frequency_hz=30e9,
-        distance_m=37500e3,
-        g_over_t_db_per_k=8.0,
-        noise_bandwidth_hz=36e6,
-        bit_rate_bps=50e6,
-        atmospheric_loss_db=2.0,
-    )
-    dl_ref = LinkHop(
-        eirp_dbw=58.0,
-        frequency_hz=20e9,
-        distance_m=37500e3,
-        g_over_t_db_per_k=24.0,
-        noise_bandwidth_hz=36e6,
-        bit_rate_bps=50e6,
-        atmospheric_loss_db=1.5,
-    )
-    jam_sweeps = {}
-    for jtype in ("noise", "cw"):
-        for ibo_db in (1.0, 3.0, 6.0):
-            power_rob_db, cnir_db, dl_eirp_dbw, cj_out_db = [], [], [], []
-            obo_alone = output_backoff_db(twta, ibo_db)
-            for jc_db in jc_in_grid:
-                # jammer_eirp_dbw = wanted_eirp + J/C (same range, 0 dB disc, 2 dB atm loss)
-                j_eirp = ul_ref.eirp_dbw + jc_db
-                jr = jammed_transparent_link(
-                    uplink=ul_ref,
-                    downlink=dl_ref,
-                    curve=twta,
-                    wanted_input_backoff_db=ibo_db,
-                    saturated_eirp_dbw=60.0,
-                    jammer_eirp_dbw=j_eirp,
-                    jammer_distance_m=37500e3,
-                    jammer_losses_db=2.0,
-                    jammer_type=jtype,
-                )
-                power_rob_db.append(_r(jr.wanted_output_backoff_db - jr.wanted_output_backoff_alone_db, 2))
-                cnir_db.append(_r(jr.total_cnir_db, 2))
-                dl_eirp_dbw.append(_r(jr.downlink_eirp_dbw, 2))
-                cj_out_db.append(_r(jr.c_over_j_output_db, 2))
-            jam_sweeps[f"{jtype}|{int(ibo_db)}"] = {
-                "obo_alone_db": _r(obo_alone, 2),
-                "power_robbing_db": power_rob_db,
-                "total_cnir_db": cnir_db,
-                "downlink_eirp_dbw": dl_eirp_dbw,
-                "c_over_j_output_db": cj_out_db,
-            }
+    # Civilian Saleh TWTA Input-Backoff vs. Output-Backoff operating curve
+    twta_std = SalehTwta()
+    ibo_grid = [round(0.5 * i, 1) for i in range(0, 31)]  # 0.0 to 15.0 dB IBO
+    obo_curve = [_r(output_backoff_db(twta_std, ibo), 3) for ibo in ibo_grid]
+    # Output power relative to saturation = -OBO (dB), linear reference = -IBO (dB)
+    pout_rel_sat_db = [_r(-obo, 3) for obo in obo_curve]
+    linear_ref_db = [_r(-ibo, 3) for ibo in ibo_grid]
+    gain_compression_db = [_r(ibo - obo, 3) for ibo, obo in zip(ibo_grid, obo_curve)]
 
-    interference_data = {
+    coordination_data = {
         "off_axis_deg": off_axis_angles,
         "slot_sep_deg": slot_seps,
         "asi": asi_configs,
-        "jc_in_db": jc_in_grid,
-        "jammer": jam_sweeps,
+        "twta_backoff": {
+            "model": "Saleh TWTA (alpha_a=2.1587, beta_a=1.1517)",
+            "ibo_db": ibo_grid,
+            "obo_db": obo_curve,
+            "pout_rel_sat_db": pout_rel_sat_db,
+            "linear_ref_db": linear_ref_db,
+            "compression_vs_linear_db": gain_compression_db,
+        },
     }
 
     # ------------------------------------------------------------------
@@ -527,7 +524,7 @@ def build_dataset(radar_repo: Path) -> dict:
                 "pl_los_db": pl_los,
                 "pl_nlos_db": pl_nlos,
                 "p_los": los_p,
-                "breakpoint_m": _r(bp_m, 1) if bp_m is not None else None,
+                "breakpoint_m": _r(bp_m, 1) if (bp_m is not None and math.isfinite(bp_m)) else None,
                 "sf_los_db": _r(sf_los, 2),
                 "sf_nlos_db": _r(sf_nlos, 2),
             }
@@ -556,18 +553,24 @@ def build_dataset(radar_repo: Path) -> dict:
             fd_hz = max_doppler_hz(15.0, 3.5e9)
             gains = tdl_tap_gains(rng, pdp, fd_hz, np.array([0.0]), n_realizations=3)
             h_mat = tdl_frequency_response(pdp, gains, freq_offsets_hz)
-            # h_mat shape is (n_realizations, n_times, n_freqs) or similar
             h_2d = np.reshape(h_mat, (3, len(freq_offsets_hz)))
             h_db = [
                 [_r(20.0 * math.log10(max(abs(val), 1e-6)), 2) for val in h_2d[r_i]]
                 for r_i in range(3)
             ]
             tap_db = [_r(10.0 * math.log10(max(float(p), 1e-12)), 2) for p in pdp.mean_powers]
+            is_rician = any(float(k) > 0.0 for k in pdp.k_factors)
+            k_factor_db = (
+                _r(pdp.model_k_factor_db, 2)
+                if is_rician and pdp.model_k_factor_db is not None and math.isfinite(pdp.model_k_factor_db)
+                else None
+            )
             tdl_data["cases"][f"{pk}|{ds_ns}"] = {
                 "n_taps": int(pdp.n_taps),
+                "fading_type": "rician_los" if is_rician else "rayleigh_nlos",
                 "rms_ds_ns": _r(pdp.rms_delay_spread_s * 1e9, 2),
                 "mean_delay_ns": _r(pdp.mean_delay_s * 1e9, 2),
-                "k_factor_db": _r(pdp.model_k_factor_db, 2) if pdp.model_k_factor_db is not None else None,
+                "k_factor_db": k_factor_db,
                 "delays_ns": [_r(float(d) * 1e9, 2) for d in pdp.delays_s],
                 "powers_db": tap_db,
                 "h_mag_db": h_db,
@@ -575,8 +578,10 @@ def build_dataset(radar_repo: Path) -> dict:
 
     payload = {
         "provenance": {
+            "schema": "s3-comms-satcom-export-v2",
             "source_repo": "chatterguru-radar-eccm-sandbox",
-            "source_commit": _git_short_sha(radar_repo),
+            "source_commit": commit_sha,
+            "source_tree_clean": tree_clean,
             "modules": [
                 "satcom.orbit_geometry",
                 "satcom.doppler_delay",
@@ -586,23 +591,21 @@ def build_dataset(radar_repo: Path) -> dict:
                 "comms.tr38901_tdl",
             ],
             "reference_site": {
-                "name": "Sabino Canyon synthetic ground terminal",
+                "name": "Southwestern US synthetic ground terminal",
                 "lat_deg": 32.313,
                 "lon_deg": -110.822,
                 "alt_m": 830.0,
             },
-            "classification": "Unclassified · Synthetic generic RF/SATCOM parameters",
+            "scope": "Civilian educational RF propagation and SATCOM engineering sweeps",
+            "classification": "Unclassified · Synthetic generic civilian RF/SATCOM parameters",
         },
         "orbits": orbits_data,
         "link_budget": link_budget_data,
-        "interference": interference_data,
+        "coordination": coordination_data,
         "tr38901": tr_data,
         "tdl": tdl_data,
     }
-    digest = hashlib.sha256(
-        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    ).hexdigest()[:16]
-    payload["provenance"]["payload_sha256_prefix"] = digest
+    payload["provenance"]["payload_sha256"] = compute_payload_sha256(payload)
     return payload
 
 
@@ -612,7 +615,7 @@ HTML_TEMPLATE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RF Comms &amp; SATCOM Channel Explorer | Chatterguru S³ Studio</title>
-<meta name="description" content="Interactive S³ Workbench export for SATCOM orbit kinematics, ITU-R P.618/P.676/P.840 link budgets, S.580/S.465 interference, TWTA jammer power robbing, and 3GPP TR 38.901 propagation and TDL fading.">
+<meta name="description" content="Civilian educational S³ Workbench export for SATCOM orbit kinematics, ITU-R P.618/P.676/P.840 link budgets, ITU-R S.580/S.465 GSO coordination, Saleh TWTA backoff, and 3GPP TR 38.901 propagation and TDL fading.">
 <style>
 :root {
   --bg: #0b1420;
@@ -634,6 +637,7 @@ html, body {
   background: var(--bg);
   color: var(--text);
   font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow-x: hidden;
 }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
@@ -654,11 +658,11 @@ header.topbar h1 {
   font-size: 16px;
   margin: 0;
   flex: 1;
-  min-width: 200px;
+  min-width: 180px;
 }
 header.topbar .links {
   display: flex;
-  gap: 14px;
+  gap: 12px;
   align-items: center;
   flex-wrap: wrap;
   font-size: 13px;
@@ -695,6 +699,7 @@ main {
   color: var(--muted);
 }
 .intro strong { color: var(--text); }
+.intro code { word-break: break-all; }
 .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -737,7 +742,7 @@ main {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  min-width: 190px;
+  min-width: 180px;
   flex: 1;
 }
 .control label {
@@ -754,10 +759,11 @@ main {
   border-radius: 6px;
   padding: 7px 10px;
   min-height: 36px;
+  max-width: 100%;
 }
 .kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 10px;
   margin-bottom: 14px;
 }
@@ -766,13 +772,14 @@ main {
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 10px 12px;
+  min-width: 0;
 }
 .kpi .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-.kpi .v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.kpi .v { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
 .kpi .s { font-size: 12px; color: var(--muted); }
 .charts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 14px;
 }
 .chart-card {
@@ -783,6 +790,7 @@ main {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 .chart-head {
   display: flex;
@@ -802,7 +810,7 @@ main {
 .legend-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
   font-size: 12px;
   color: var(--muted);
 }
@@ -825,6 +833,7 @@ main {
   font-size: 12px;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
+  word-break: break-word;
 }
 footer.prov {
   margin-top: 18px;
@@ -839,11 +848,12 @@ footer.prov {
   justify-content: space-between;
   gap: 8px 18px;
 }
-footer.prov code { color: var(--text); font-size: 11.5px; }
+footer.prov code { color: var(--text); font-size: 11.5px; word-break: break-all; }
 @media (max-width: 640px) {
   main { padding: 10px; }
+  .control { min-width: 100%; }
   .charts-grid { grid-template-columns: 1fr; }
-  .canvas-wrap { height: 240px; }
+  .canvas-wrap { height: 230px; }
 }
 </style>
 </head>
@@ -852,16 +862,17 @@ footer.prov code { color: var(--text); font-size: 11.5px; }
   <a href="../../../s3-studio.html">← Chatterguru S³ Studio</a>
   <h1>RF Comms &amp; SATCOM Channel Explorer</h1>
   <div class="links">
-    <span class="badge">Workbench-computed sweeps</span>
+    <span class="badge">Precomputed Python sweeps</span>
     <a href="../../../s3-comms-satcom-guide.html">Model guide &amp; equations</a>
+    <a href="manifest.json">Manifest &amp; SHA-256</a>
   </div>
 </header>
 
 <main>
   <section class="intro">
     <div>
-      <strong>Authoritative Python model sweeps:</strong> every curve below was precomputed directly by the S³ Workbench’s
-      <code>satcom/*</code> (ITU-R P.618/P.676/P.840, S.580/S.465, Saleh TWTA) and <code>comms/*</code> (3GPP TR 38.901 &amp; TDL-A–E) engines using generic, synthetic, unclassified parameters.
+      <strong>Civilian educational precomputed sweeps:</strong> every curve below was exported from the S³ Workbench’s
+      <code>satcom/*</code> (ITU-R P.618/P.676/P.840, S.580/S.465, Saleh TWTA backoff) and <code>comms/*</code> (3GPP TR 38.901 &amp; TDL-A–E) Python engines using generic, synthetic, unclassified parameters. This browser page explores precomputed curves rather than executing live Python simulations.
     </div>
     <div id="prov-short"></div>
   </section>
@@ -869,7 +880,7 @@ footer.prov code { color: var(--text); font-size: 11.5px; }
   <div class="tabs" role="tablist" aria-label="RF Comms and SATCOM analyses">
     <button class="tab-btn" role="tab" id="tab-orbit" aria-selected="true" aria-controls="panel-orbit">1. Orbit Pass &amp; Doppler</button>
     <button class="tab-btn" role="tab" id="tab-link" aria-selected="false" aria-controls="panel-link">2. ITU-R Link Budget</button>
-    <button class="tab-btn" role="tab" id="tab-asi" aria-selected="false" aria-controls="panel-asi">3. ASI &amp; TWTA Jamming</button>
+    <button class="tab-btn" role="tab" id="tab-coord" aria-selected="false" aria-controls="panel-coord">3. GSO Coordination &amp; TWTA</button>
     <button class="tab-btn" role="tab" id="tab-3gpp" aria-selected="false" aria-controls="panel-3gpp">4. 3GPP TR 38.901 &amp; TDL</button>
   </div>
 
@@ -877,7 +888,7 @@ footer.prov code { color: var(--text); font-size: 11.5px; }
   <section class="tab-panel" id="panel-orbit" role="tabpanel" aria-labelledby="tab-orbit">
     <div class="controls">
       <div class="control">
-        <label for="sel-orbit">Orbit Regime (Sabino Canyon Terminal)</label>
+        <label for="sel-orbit">Orbit Regime (32.3° N Reference Terminal)</label>
         <select id="sel-orbit">
           <option value="leo_550">LEO 550 km (53° inc)</option>
           <option value="leo_1200">LEO 1,200 km (87.4° polar)</option>
@@ -923,8 +934,8 @@ footer.prov code { color: var(--text); font-size: 11.5px; }
       <div class="control">
         <label for="sel-lb-climate">Ground Climate &amp; Elevation</label>
         <select id="sel-lb-climate">
-          <option value="arid_sw">Arid Southwest (Sabino Canyon, R0.01 = 22 mm/h)</option>
-          <option value="temperate_ma">Temperate Mid-Atlantic (Maryland, R0.01 = 48 mm/h)</option>
+          <option value="arid_sw">Arid Southwest (32.3° N, R0.01 = 22 mm/h)</option>
+          <option value="temperate_ma">Temperate Mid-Atlantic (39.1° N, R0.01 = 48 mm/h)</option>
         </select>
       </div>
       <div class="control">
@@ -968,11 +979,11 @@ footer.prov code { color: var(--text); font-size: 11.5px; }
     </div>
   </section>
 
-  <!-- TAB 3: ASI & TWTA JAMMING -->
-  <section class="tab-panel" id="panel-asi" role="tabpanel" aria-labelledby="tab-asi" hidden>
+  <!-- TAB 3: CIVILIAN GSO COORDINATION & TWTA BACKOFF -->
+  <section class="tab-panel" id="panel-coord" role="tabpanel" aria-labelledby="tab-coord" hidden>
     <div class="controls">
       <div class="control">
-        <label for="sel-asi-mask">Earth-Station Sidelobe Mask</label>
+        <label for="sel-asi-mask">ITU-R Earth-Station Sidelobe Mask</label>
         <select id="sel-asi-mask">
           <option value="S.580">ITU-R S.580-6 (29 − 25 log φ)</option>
           <option value="S.465">ITU-R S.465-6 (32 − 25 log φ)</option>
@@ -989,40 +1000,32 @@ footer.prov code { color: var(--text); font-size: 11.5px; }
         </select>
       </div>
       <div class="control">
-        <label for="sel-jam-type">Uplink Jammer Waveform</label>
-        <select id="sel-jam-type">
-          <option value="noise">Broadband Noise Jammer</option>
-          <option value="cw">CW Tone Jammer (hard-limiter capture)</option>
-        </select>
-      </div>
-      <div class="control">
-        <label for="sel-jam-ibo">Wanted TWTA Input Backoff (IBO)</label>
-        <select id="sel-jam-ibo">
-          <option value="1">1 dB (near saturation)</option>
-          <option value="3" selected>3 dB (nominal operating point)</option>
-          <option value="6">6 dB (quasi-linear region)</option>
+        <label for="sel-coord-view">Right Chart View</label>
+        <select id="sel-coord-view">
+          <option value="twta" selected>Saleh TWTA Output Backoff vs. Input Backoff</option>
+          <option value="envelope">Earth-Station Off-Axis Gain Envelope (1.5°–30°)</option>
         </select>
       </div>
     </div>
-    <div class="kpis" id="kpis-asi"></div>
+    <div class="kpis" id="kpis-coord"></div>
     <div class="charts-grid">
       <article class="chart-card">
         <div class="chart-head">
           <h2>GSO Adjacent-Satellite C/I vs. Slot Spacing</h2>
-          <span class="sub">Topocentric off-axis gain from Sabino Canyon terminal</span>
+          <span class="sub">Topocentric off-axis discrimination between equal-EIRP GSO slots</span>
         </div>
-        <div class="legend-row" id="asi-c1-leg"></div>
-        <div class="canvas-wrap"><canvas id="cv-asi-1"></canvas></div>
-        <div class="hover-readout" id="ro-asi-1">Move cursor across chart to inspect C/I vs. orbital separation.</div>
+        <div class="legend-row" id="coord-c1-leg"></div>
+        <div class="canvas-wrap"><canvas id="cv-coord-1"></canvas></div>
+        <div class="hover-readout" id="ro-coord-1">Move cursor across chart to inspect C/I vs. orbital separation.</div>
       </article>
       <article class="chart-card">
         <div class="chart-head">
-          <h2>Transparent TWTA Power Robbing &amp; C/(N+I)</h2>
-          <span class="sub">Saleh AM/AM nonlinear transponder under uplink jamming</span>
+          <h2 id="coord-c2-title">Saleh TWTA Operating-Point Backoff Curve</h2>
+          <span class="sub" id="coord-c2-sub">Transponder output backoff (OBO) &amp; compression vs. input backoff (IBO)</span>
         </div>
-        <div class="legend-row" id="asi-c2-leg"></div>
-        <div class="canvas-wrap"><canvas id="cv-asi-2"></canvas></div>
-        <div class="hover-readout" id="ro-asi-2">Move cursor across chart to inspect power robbing and C/(N+I).</div>
+        <div class="legend-row" id="coord-c2-leg"></div>
+        <div class="canvas-wrap"><canvas id="cv-coord-2"></canvas></div>
+        <div class="hover-readout" id="ro-coord-2">Move cursor across chart to inspect amplifier backoff or gain mask.</div>
       </article>
     </div>
   </section>
@@ -1103,12 +1106,15 @@ footer.prov code { color: var(--text); font-size: 11.5px; }
   "use strict";
   const DATA = JSON.parse(document.getElementById("comms-satcom-data").textContent);
 
-  // Provenance banner
+  // Verifiable provenance banner
   const prov = DATA.provenance;
+  const shortSha = prov.source_commit.slice(0, 12);
+  const shortDigest = prov.payload_sha256.slice(0, 16);
   document.getElementById("prov-short").innerHTML =
-    `Source: <code>${prov.source_repo}@${prov.source_commit}</code> · Digest: <code>${prov.payload_sha256_prefix}</code>`;
+    `Source: <code>${prov.source_repo}@${shortSha}</code> (${prov.source_tree_clean ? "clean" : "dirty"}) · ` +
+    `SHA-256: <code>${shortDigest}…</code> · <a href="manifest.json">manifest.json</a>`;
   document.getElementById("prov-footer").innerHTML =
-    `<span><strong>Provenance:</strong> Computed by <code>${prov.modules.join(", ")}</code> at commit <code>${prov.source_commit}</code> (SHA-256 prefix <code>${prov.payload_sha256_prefix}</code>).</span>` +
+    `<span><strong>Verifiable provenance:</strong> Computed by <code>${prov.modules.join(", ")}</code> from clean commit <code>${prov.source_commit}</code> (full payload SHA-256 <code>${prov.payload_sha256}</code>, <a href="manifest.json">reproducible manifest</a>).</span>` +
     `<span>${prov.classification}. Not representative of any fielded military or commercial system.</span>`;
 
   // Tab switching
@@ -1126,7 +1132,7 @@ footer.prov code { color: var(--text); font-size: 11.5px; }
   }
   tabBtns.forEach((b) => b.addEventListener("click", () => activateTab(b.id)));
 
-  // Reusable responsive 2D line/stem chart with hover cursor
+  // Reusable responsive 2D line chart with hover cursor
   const chartStates = new WeakMap();
 
   function drawChart(canvas, cfg) {
@@ -1240,7 +1246,6 @@ footer.prov code { color: var(--text); font-size: 11.5px; }
       ctx.restore();
     }
 
-    // Optional horizontal threshold line
     if (cfg.zeroLine && y1Min < 0 && y1Max > 0) {
       const y0 = mapY1(0);
       ctx.save();
@@ -1253,7 +1258,6 @@ footer.prov code { color: var(--text); font-size: 11.5px; }
       ctx.restore();
     }
 
-    // Optional vertical marker (e.g. breakpoint)
     if (cfg.vMarker && cfg.vMarker.x >= Math.min(...xs) && cfg.vMarker.x <= Math.max(...xs)) {
       const xm = mapX(cfg.vMarker.x);
       ctx.save();
@@ -1270,7 +1274,6 @@ footer.prov code { color: var(--text); font-size: 11.5px; }
       ctx.restore();
     }
 
-    // Series
     cfg.series.forEach((s) => {
       const my = s.axis2 ? mapY2 : mapY1;
       ctx.save();
@@ -1288,7 +1291,6 @@ footer.prov code { color: var(--text); font-size: 11.5px; }
       ctx.restore();
     });
 
-    // Hover crosshair
     const st = chartStates.get(canvas) || {};
     st.cfg = cfg;
     st.pad = pad;
@@ -1374,7 +1376,7 @@ footer.prov code { color: var(--text); font-size: 11.5px; }
 
     if (o.is_geo) {
       setKpis(document.getElementById("kpis-orbit"), [
-        { k: "Elevation (Sabino)", v: `${o.site_elevation_deg.toFixed(1)}°`, s: "Steady look angle to 101° W" },
+        { k: "Elevation (32.3° N)", v: `${o.site_elevation_deg.toFixed(1)}°`, s: "Steady look angle to 101° W" },
         { k: "Slant Range", v: `${o.site_slant_range_km.toLocaleString()} km`, s: "Earth-to-GEO path" },
         { k: "One-Way Delay", v: `${o.one_way_delay_ms.toFixed(1)} ms`, s: `RTT ${o.rtt_transparent_ms.toFixed(0)} ms (bent-pipe)` },
         { k: "Nominal Doppler", v: "0.0 kHz", s: "Zero for ideal circular GEO" },
@@ -1409,7 +1411,7 @@ footer.prov code { color: var(--text); font-size: 11.5px; }
         { k: `Peak Doppler (${fGhz} GHz)`, v: `±${peakDoppKhz.toFixed(1)} kHz`, s: `Overhead rate ${peakRateHzs.toFixed(0)} Hz/s` },
       ]);
       document.getElementById("orbit-c1-title").textContent = "Pass Elevation & Slant Range";
-      document.getElementById("orbit-c1-sub").textContent = "Highest 24 h pass above 10° mask (Sabino Canyon)";
+      document.getElementById("orbit-c1-sub").textContent = "Highest 24 h pass above 10° mask (32.3° N terminal)";
       const s1 = [
         { name: "Elevation", y: o.elevation_deg, color: "#7fd3cf", unit: "°" },
         { name: "Slant Range", y: o.slant_range_km, color: "#f2c14e", axis2: true, unit: " km" },
@@ -1482,50 +1484,65 @@ footer.prov code { color: var(--text); font-size: 11.5px; }
     });
   }
 
-  // ---- TAB 3: ASI & TWTA ----
-  function renderAsi() {
+  // ---- TAB 3: CIVILIAN GSO COORDINATION & TWTA BACKOFF ----
+  function renderCoord() {
     const mask = document.getElementById("sel-asi-mask").value;
     const dishBand = document.getElementById("sel-asi-dish").value;
-    const jtype = document.getElementById("sel-jam-type").value;
-    const ibo = document.getElementById("sel-jam-ibo").value;
+    const view = document.getElementById("sel-coord-view").value;
 
-    const asi = DATA.interference.asi[`${mask}|${dishBand}`];
-    const jam = DATA.interference.jammer[`${jtype}|${ibo}`];
-    const idx2deg = DATA.interference.slot_sep_deg.indexOf(2.0);
-    const idxJc0 = DATA.interference.jc_in_db.indexOf(-1.0);
-    const idxJc5 = DATA.interference.jc_in_db.indexOf(5.0);
+    const asi = DATA.coordination.asi[`${mask}|${dishBand}`];
+    const twta = DATA.coordination.twta_backoff;
+    const idx2deg = DATA.coordination.slot_sep_deg.indexOf(2.0);
+    const idxIbo3 = twta.ibo_db.indexOf(3.0);
+    const idxIbo6 = twta.ibo_db.indexOf(6.0);
 
-    setKpis(document.getElementById("kpis-asi"), [
+    setKpis(document.getElementById("kpis-coord"), [
       { k: "On-Axis Gain", v: `${asi.on_axis_gain_dbi.toFixed(1)} dBi`, s: `D/λ = ${asi.d_over_lambda.toFixed(1)} (${mask})` },
       { k: "Downlink C/I @ 2° Slot", v: `${asi.c_over_i_db[idx2deg].toFixed(1)} dB`, s: `Topocentric angle ${asi.topo_off_axis_deg[idx2deg].toFixed(2)}°` },
-      { k: "Power Robbing @ +5 dB J/C", v: `${jam.power_robbing_db[idxJc5].toFixed(2)} dB`, s: `Wanted DL EIRP drops to ${jam.downlink_eirp_dbw[idxJc5].toFixed(1)} dBW` },
-      { k: "Total C/(N+I) @ -1 dB J/C", v: `${jam.total_cnir_db[idxJc0].toFixed(2)} dB`, s: `${jtype === "cw" ? "CW tone capture" : "Noise jammer"}, IBO ${ibo} dB` },
+      { k: "TWTA OBO @ 3 dB IBO", v: `${twta.obo_db[idxIbo3].toFixed(2)} dB`, s: "Near-saturated single-carrier operating point" },
+      { k: "TWTA OBO @ 6 dB IBO", v: `${twta.obo_db[idxIbo6].toFixed(2)} dB`, s: "Backed-off quasi-linear operating point" },
     ]);
 
-    const c1 = document.getElementById("cv-asi-1");
-    const c2 = document.getElementById("cv-asi-2");
-    bindHover(c1, document.getElementById("ro-asi-1"));
-    bindHover(c2, document.getElementById("ro-asi-2"));
+    const c1 = document.getElementById("cv-coord-1");
+    const c2 = document.getElementById("cv-coord-2");
+    bindHover(c1, document.getElementById("ro-coord-1"));
+    bindHover(c2, document.getElementById("ro-coord-2"));
 
     const s1 = [
       { name: `Downlink C/I (${mask})`, y: asi.c_over_i_db, color: "#7fd3cf", width: 2.5, unit: " dB" },
       { name: "Topocentric Off-Axis", y: asi.topo_off_axis_deg, color: "#f2c14e", axis2: true, dashed: true, unit: "°" },
     ];
-    setLegend(document.getElementById("asi-c1-leg"), s1);
+    setLegend(document.getElementById("coord-c1-leg"), s1);
     drawChart(c1, {
-      x: DATA.interference.slot_sep_deg, xLabel: "GSO Orbital Slot Spacing (deg)", xUnit: "Δλ",
+      x: DATA.coordination.slot_sep_deg, xLabel: "GSO Orbital Slot Spacing (deg)", xUnit: "Δλ",
       y1Label: "Downlink C/I (dB)", y2Label: "Off-Axis Angle (deg)", y2: true, series: s1,
     });
 
-    const s2 = [
-      { name: "Total End-to-End C/(N+I)", y: jam.total_cnir_db, color: "#58d68d", width: 2.5, unit: " dB" },
-      { name: "TWTA Power Robbing Loss", y: jam.power_robbing_db, color: "#f07167", axis2: true, width: 2.2, unit: " dB" },
-    ];
-    setLegend(document.getElementById("asi-c2-leg"), s2);
-    drawChart(c2, {
-      x: DATA.interference.jc_in_db, xLabel: "Uplink Jammer-to-Carrier Ratio J/C (dB)", xUnit: "J/C",
-      y1Label: "Total C/(N+I) (dB)", y2Label: "Power Robbing (dB)", y2: true, zeroLine: true, series: s2,
-    });
+    if (view === "twta") {
+      document.getElementById("coord-c2-title").textContent = "Saleh TWTA Operating-Point Backoff Curve";
+      document.getElementById("coord-c2-sub").textContent = "Output power relative to saturation vs. input backoff (IBO)";
+      const s2 = [
+        { name: "TWTA Output (-OBO)", y: twta.pout_rel_sat_db, color: "#58d68d", width: 2.5, unit: " dB" },
+        { name: "Ideal Linear Ref (-IBO)", y: twta.linear_ref_db, color: "#9ab0c4", dashed: true, width: 1.6, unit: " dB" },
+        { name: "Output Backoff (OBO)", y: twta.obo_db, color: "#f2c14e", axis2: true, width: 2.0, unit: " dB" },
+      ];
+      setLegend(document.getElementById("coord-c2-leg"), s2);
+      drawChart(c2, {
+        x: twta.ibo_db, xLabel: "Input Backoff IBO (dB from saturation)", xUnit: "IBO",
+        y1Label: "Output Power Rel. Sat (dB)", y2Label: "OBO (dB)", y2: true, series: s2,
+      });
+    } else {
+      document.getElementById("coord-c2-title").textContent = `Earth-Station Sidelobe Envelope (${mask})`;
+      document.getElementById("coord-c2-sub").textContent = "Off-axis reference gain envelope from 1.5° to 30°";
+      const s2 = [
+        { name: `${mask} Gain Envelope`, y: asi.off_axis_gain_dbi, color: "#7fd3cf", width: 2.5, unit: " dBi" },
+      ];
+      setLegend(document.getElementById("coord-c2-leg"), s2);
+      drawChart(c2, {
+        x: DATA.coordination.off_axis_deg, xLabel: "Off-Axis Angle φ (deg)", xUnit: "φ",
+        y1Label: "Reference Gain (dBi)", zeroLine: true, series: s2,
+      });
+    }
   }
 
   // ---- TAB 4: 3GPP TR 38.901 & TDL ----
@@ -1543,7 +1560,9 @@ footer.prov code { color: var(--text); font-size: 11.5px; }
     const plNlos = curve.pl_nlos_db.map((v) => +(v + o2i.loss_db).toFixed(2));
     const midIdx = Math.floor(curve.d2d_m.length / 2);
 
-    const kStr = tdl.k_factor_db !== null && tdl.k_factor_db > 0 ? `Model K = ${tdl.k_factor_db.toFixed(1)} dB (LOS)` : "Rayleigh (NLOS)";
+    const kStr = tdl.k_factor_db !== null
+      ? `Model K = ${tdl.k_factor_db.toFixed(1)} dB (Rician LOS)`
+      : "Rayleigh NLOS (K: N/A)";
     setKpis(document.getElementById("kpis-3gpp"), [
       { k: `Path Loss @ ${Math.round(curve.d2d_m[midIdx])} m`, v: `${plLos[midIdx].toFixed(1)} / ${plNlos[midIdx].toFixed(1)} dB`, s: "LOS / NLOS (+ O2I wall loss)" },
       { k: "O2I Wall Penetration", v: `${o2i.loss_db.toFixed(1)} dB`, s: `Shadowing σ_SF = ${curve.sf_los_db}/${curve.sf_nlos_db} dB` },
@@ -1584,7 +1603,7 @@ footer.prov code { color: var(--text); font-size: 11.5px; }
   function renderActive() {
     if (!document.getElementById("panel-orbit").hidden) renderOrbit();
     if (!document.getElementById("panel-link").hidden) renderLink();
-    if (!document.getElementById("panel-asi").hidden) renderAsi();
+    if (!document.getElementById("panel-coord").hidden) renderCoord();
     if (!document.getElementById("panel-3gpp").hidden) render3gpp();
   }
 
@@ -1612,17 +1631,38 @@ def main() -> int:
         default=Path(__file__).resolve().parents[1] / "demos" / "s3" / "comms-satcom" / "index.html",
         help="Output HTML path",
     )
+    ap.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help="Permit generation from a dirty radar checkout (marks source_tree_clean=false)",
+    )
     args = ap.parse_args()
 
-    payload = build_dataset(args.radar_repo)
-    data_json = json.dumps(payload, separators=(",", ":")).replace("</", "<\\/")
+    payload = build_dataset(args.radar_repo, allow_dirty=args.allow_dirty)
+    data_json = json.dumps(payload, separators=(",", ":"), allow_nan=False).replace("</", "<\\/")
     html = HTML_TEMPLATE.replace("__DATA_JSON__", data_json)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(html, encoding="utf-8", newline="\n")
+
+    html_sha256 = hashlib.sha256(args.out.read_bytes()).hexdigest()
+    manifest = {
+        "schema": payload["provenance"]["schema"],
+        "source_repo": payload["provenance"]["source_repo"],
+        "source_commit": payload["provenance"]["source_commit"],
+        "source_tree_clean": payload["provenance"]["source_tree_clean"],
+        "modules": payload["provenance"]["modules"],
+        "scope": payload["provenance"]["scope"],
+        "classification": payload["provenance"]["classification"],
+        "payload_sha256": payload["provenance"]["payload_sha256"],
+        "html_file": args.out.name,
+        "html_sha256": html_sha256,
+    }
+    manifest_path = args.out.parent / "manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
     print(
-        f"wrote {args.out} ({len(html.encode('utf-8')) / 1024:.1f} KB) "
-        f"from {payload['provenance']['source_repo']}@{payload['provenance']['source_commit']} "
-        f"[sha256:{payload['provenance']['payload_sha256_prefix']}]"
+        f"wrote {args.out} ({len(html.encode('utf-8')) / 1024:.1f} KB) + {manifest_path.name} "
+        f"from {manifest['source_repo']}@{manifest['source_commit'][:12]} "
+        f"(clean={manifest['source_tree_clean']}) [payload_sha256:{manifest['payload_sha256'][:16]}]"
     )
     return 0
 

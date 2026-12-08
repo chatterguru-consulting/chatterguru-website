@@ -11,7 +11,7 @@
  * - Never cached: the 3D scene pages and their data (megabytes each), map tiles from
  *   USGS and anything else from another site. Those go straight to the network.
  */
-const VERSION = 'cg-app-2026-11-20b';
+const VERSION = 'cg-app-2026-12-07a';
 const PAGES = VERSION + ':pages';
 const STATIC = VERSION + ':static';
 const CESIUM = 'cg-cesium-1.119.0';
