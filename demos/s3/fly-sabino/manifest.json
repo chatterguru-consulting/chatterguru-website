@@ -1,0 +1,16 @@
+{
+  "schema": "s3-flight-manifest-v1",
+  "site": "sabino_canyon_az",
+  "source_repo": "chatterguru-radar-eccm-sandbox",
+  "source_commit": "5c2c7df2bd84e5ae25d9b9a0b212828401d47677",
+  "source_tree_clean": true,
+  "bundle_id": "sitev2-a0a7a8aa32bc55f6664f72bd",
+  "audit_digest": "e385d3a1e215edf013537a55cbbf5fe3911f9846952a6b6648ffc87cc868e232",
+  "five_gps_obs_marks_rmse_m": 0.3554,
+  "all_six_marks_rmse_m": 3.5057,
+  "vertical_datum": "NAVD88 (unconverted orthometric meters)",
+  "osm_geometry_included": false,
+  "payload_file": "sabino-terrain.json",
+  "payload_sha256": "54e81865ae36008f2845957a1c9213311b686705d581deda4ae607f44e5f7df2",
+  "scope": "Passive civilian 3D terrain flight preview (no radar performance or EW models)"
+}
