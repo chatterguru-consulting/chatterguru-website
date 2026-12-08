@@ -42,7 +42,7 @@ async function trim(name, max) {
 
 function isScene(path) {
   return path.startsWith('/demos/s3/studio/') || path.startsWith('/demos/s3/aesa/')
-    || path.startsWith('/demos/s3/recorded-crossing/');
+    || path.startsWith('/demos/s3/coverage/') || path.startsWith('/demos/s3/recorded-crossing/');
 }
 
 // Cache writes finish under event.waitUntil, so a phone cannot stop the worker mid-write.

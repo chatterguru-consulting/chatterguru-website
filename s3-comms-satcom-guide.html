@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RF Comms &amp; SATCOM Model Guide | Chatterguru Consulting LLC</title>
+  <meta name="description" content="How the S³ RF Comms and SATCOM explorer computes orbit kinematics, Doppler, ITU-R P.618/P.676/P.840 link budgets, S.580/S.465 interference, Saleh TWTA jammer power robbing, and 3GPP TR 38.901 propagation and TDL fading.">
+  <link rel="canonical" href="https://www.chatterguru.com/s3-comms-satcom-guide.html">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Chatterguru">
+  <meta name="theme-color" content="#0b6d82">
+  <link rel="stylesheet" href="assets/site.css?v=2026-11-20">
+  <link rel="stylesheet" href="assets/s3-engineering-reference.css?v=2026-12-01b">
+  <script src="assets/site.js?v=2026-11-20" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img src="assets/brochure-image.png" alt="" width="46" height="46">
+      <span>Chatterguru<small>Consulting LLC</small></span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+    <nav class="nav" id="primary-nav" aria-label="Primary navigation">
+      <a href="index.html">Home</a>
+      <a href="s3-studio.html">S³ Studio</a>
+      <a href="radar-rf-ew.html">Radar/RF</a>
+      <a href="capabilities.html">Capabilities</a>
+      <a href="about.html">Founder &amp; Lab</a>
+      <a class="nav-contact" href="contact.html">Contact</a>
+    </nav>
+    <a class="button" href="contact.html">Contact</a>
+  </header>
+
+  <main id="main">
+    <section class="reference-hero" aria-labelledby="guide-title">
+      <div class="section-inner">
+        <p class="eyebrow">Sensor Scenario Studio · RF Comms &amp; SATCOM</p>
+        <h1 id="guide-title">RF Comms &amp; SATCOM model guide</h1>
+        <p>How the interactive RF Comms &amp; SATCOM Explorer computes orbital passes, Doppler shifts, ITU-R slant-path attenuation, adjacent-satellite interference, nonlinear TWTA power robbing, and 3GPP TR 38.901 terrestrial channels. Every curve in the explorer is exported directly from the S³ Workbench Python models using generic, synthetic parameters.</p>
+        <div class="hero-actions">
+          <a class="button" href="demos/s3/comms-satcom/index.html">Open the Comms &amp; SATCOM explorer</a>
+          <a class="button secondary" href="s3-engineering-reference.html">Engineering reference</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="section reference-body">
+      <div class="section-inner reference-layout">
+        <nav class="reference-nav" aria-label="RF Comms and SATCOM guide contents">
+          <a href="#overview">What it models</a>
+          <a href="#orbits">Orbit passes and Doppler</a>
+          <a href="#atmosphere">ITU-R atmosphere and link budget</a>
+          <a href="#interference">ASI and TWTA jamming</a>
+          <a href="#terrestrial">3GPP TR 38.901 propagation</a>
+          <a href="#tdl">TDL multipath fading</a>
+          <a href="#verification">Verification and provenance</a>
+          <a href="#limits">Stated limits</a>
+        </nav>
+
+        <div class="reference-content">
+          <section id="overview" aria-labelledby="overview-title">
+            <h2 id="overview-title">What the explorer models</h2>
+            <p>Modern sensing and communications trade studies span both space-to-ground links (LEO, MEO and GEO) and terrestrial RF channels (macro, street-canyon and indoor links). The S³ Workbench implements standards-based analytical models for both domains so teams can compare regimes with reproducible, unclassified baselines.</p>
+            <ol class="reference-flow reference-flow-wide" aria-label="RF Comms and SATCOM model stages">
+              <li><strong>Geometry</strong><span>Keplerian orbits, WGS-84 look angles, visibility windows</span></li>
+              <li><strong>Kinematics</strong><span>Slant range, propagation delay, Doppler &amp; Doppler rate</span></li>
+              <li><strong>Atmosphere</strong><span>ITU-R P.676 gas, P.840 cloud, P.618 rain &amp; scintillation</span></li>
+              <li><strong>Interference</strong><span>ITU-R S.580/S.465 ASI &amp; Saleh TWTA jammer capture</span></li>
+              <li><strong>Terrestrial</strong><span>3GPP TR 38.901 path loss, LOS probability &amp; O2I wall loss</span></li>
+              <li><strong>Small-scale</strong><span>3GPP TDL-A–E power delay profiles &amp; |H(f)| fading</span></li>
+            </ol>
+          </section>
+
+          <section id="orbits" aria-labelledby="orbits-title">
+            <h2 id="orbits-title">Orbit passes, delay and Doppler</h2>
+            <p>Circular LEO, MEO and GEO trajectories are propagated in Earth-centered inertial (ECI) coordinates and transformed into topocentric East–North–Up (ENU) look angles above the WGS-84 ground site (Sabino Canyon reference terminal at 32.313° N, 110.822° W, 830 m elevation).</p>
+            <p class="reference-equation"><code>f<sub>D</sub>(t) = −(f<sub>c</sub>/c) · ṙ(t) &nbsp;·&nbsp; ḟ<sub>D</sub>(t) = −(f<sub>c</sub>/c) · r̈(t)</code><br>
+              <code>τ<sub>one-way</sub> = r/c &nbsp;·&nbsp; τ<sub>RTT,transp</sub> = 2(r<sub>service</sub> + r<sub>feeder</sub>)/c</code></p>
+            <p>Here <var>r(t)</var> is slant range, <var>ṙ(t)</var> is range rate and <var>f<sub>c</sub></var> is carrier frequency. A transparent bent-pipe transponder adds both service and feeder hops to the round-trip delay, whereas a regenerative onboard payload terminates each hop independently.</p>
+            <p><strong>Worked example.</strong> For a 550 km circular LEO orbit (53° inclination) above a 10° elevation mask, the peak Doppler ratio reaches <code>±22.95 ppm</code> (±459 kHz at 20 GHz Ka-band) and the overhead Doppler rate reaches <code>0.3215 ppm/s</code> (6.43 kHz/s at 20 GHz), compared with zero nominal Doppler and ~248 ms one-way delay for a geostationary slot at 101° W.</p>
+          </section>
+
+          <section id="atmosphere" aria-labelledby="atmosphere-title">
+            <h2 id="atmosphere-title">ITU-R slant-path attenuation and link budgets</h2>
+            <p>Downlink and uplink atmospheric losses combine gaseous absorption (ITU-R P.676), cloud liquid water (ITU-R P.840), rain attenuation (ITU-R P.618-13 §2.2.1.1) and tropospheric scintillation (ITU-R P.618-13 §2.4.1), combined at target exceedance percentage <var>p</var> per ITU-R P.618-13 §2.5:</p>
+            <p class="reference-equation"><code>A<sub>T</sub>(p) = A<sub>G</sub>(p) + √[(A<sub>R</sub>(p) + A<sub>C</sub>(p))² + A<sub>S</sub>(p)²]</code><br>
+              <code>(C/N<sub>0</sub>)<sub>total</sub><sup>−1</sup> = (C/N<sub>0</sub>)<sub>UL</sub><sup>−1</sup> + (C/N<sub>0</sub>)<sub>DL</sub><sup>−1</sup> &nbsp;(transparent)</code></p>
+            <p>Each hop computes free-space path loss, atmospheric attenuation, received carrier-to-noise-density <var>C/N<sub>0</sub></var>, energy-per-bit to noise-density <var>E<sub>b</sub>/N<sub>0</sub> = C/N<sub>0</sub> − 10 log<sub>10</sub>(R<sub>b</sub>)</var>, and link margin above the required threshold. Regenerative payloads evaluate margin on the limiting hop rather than summing uplink and downlink noise.</p>
+            <p><strong>Worked example.</strong> At 20 GHz Ka-band and 30° elevation for 0.01% exceedance (99.99% availability), the synthetic arid Southwest terminal (R<sub>0.01</sub> = 22 mm/h) experiences <code>15.11 dB</code> total downlink attenuation (<code>14.62 dB</code> rain), whereas a temperate Mid-Atlantic terminal (R<sub>0.01</sub> = 48 mm/h) experiences <code>25.43 dB</code> (<code>24.40 dB</code> rain). At S-band (2.2 GHz), total loss stays below 0.3 dB in both climates.</p>
+          </section>
+
+          <section id="interference" aria-labelledby="interference-title">
+            <h2 id="interference-title">Adjacent-satellite interference and TWTA jamming</h2>
+            <p><strong>Adjacent-satellite interference (ASI).</strong> Earth-station sidelobe discrimination follows ITU-R S.580-6 (<code>29 − 25 log<sub>10</sub> φ</code> dBi for <code>D/λ ≥ 50</code>) and ITU-R S.465-6 (<code>32 − 25 log<sub>10</sub> φ</code> dBi), evaluated at the true topocentric off-axis angle <var>φ</var> between wanted and adjacent GSO orbital slots rather than the smaller geocentric longitude difference.</p>
+            <p class="reference-equation"><code>G<sub>S.580</sub>(φ) = 29 − 25 log<sub>10</sub>(φ) dBi &nbsp;·&nbsp; C/I = (C/I<sub>0</sub>)<sub>path</sub> + G(0) − G(φ)</code></p>
+            <p>For a 2.4 m Ku-band (12 GHz) antenna at Sabino Canyon pointing at 101° W, a 2.0° GSO slot spacing corresponds to a <code>2.28°</code> topocentric off-axis angle and <code>27.66 dB</code> downlink C/I under S.580-6.</p>
+            <p><strong>Nonlinear TWTA jammer power robbing.</strong> A transparent satellite traveling-wave tube amplifier (TWTA) is modeled with a Saleh AM/AM characteristic. When an uplink jammer shares the transponder bandwidth, it drives the amplifier deeper into compression and robs downlink EIRP from the wanted carrier. A constant-envelope CW tone jammer suppresses the small signal more severely than a Gaussian noise jammer at the same input <var>J/C</var> (classic hard-limiter small-signal suppression).</p>
+            <p class="reference-equation"><code>A(r) = α<sub>a</sub> r / (1 + β<sub>a</sub> r²) &nbsp;·&nbsp; ΔOBO = OBO<sub>jammed</sub> − OBO<sub>alone</sub></code></p>
+            <p><strong>Worked example.</strong> At 3 dB wanted input backoff and +5 dB uplink <var>J/C</var>, a CW tone jammer causes <code>11.70 dB</code> of downlink power robbing on the wanted signal compared with <code>7.43 dB</code> for a broadband noise jammer of identical uplink power.</p>
+          </section>
+
+          <section id="terrestrial" aria-labelledby="terrestrial-title">
+            <h2 id="terrestrial-title">3GPP TR 38.901 large-scale propagation</h2>
+            <p>Terrestrial cellular and tactical-radio link budgets use 3GPP TR 38.901 Table 7.4.1-1 path-loss models across Rural Macro (RMa), Urban Macro (UMa), Urban Micro Street Canyon (UMi) and Indoor Office (InH), paired with Table 7.4.2-1 LOS probability <var>P<sub>LOS</sub>(d<sub>2D</sub>)</var> and Table 7.4.3-1 Outdoor-to-Indoor (O2I) building penetration loss (low-loss and high-loss IRR glass walls).</p>
+            <p class="reference-equation"><code>d′<sub>BP</sub> = 4 h′<sub>BS</sub> h′<sub>UT</sub> f<sub>c</sub> / c &nbsp;·&nbsp; PL<sub>total</sub> = PL<sub>outdoor</sub> + PL<sub>O2I</sub>(f<sub>c</sub>, d<sub>in</sub>)</code></p>
+            <p>Beyond the effective breakpoint distance <var>d′<sub>BP</sub></var>, the LOS path-loss slope steepens toward a four-power-law ground-reflection roll-off. For UMa at 3.5 GHz (25 m BS, 1.5 m UT), the effective breakpoint falls at <code>560 m</code>, and switching from outdoor to a high-loss IRR-glass building at 28 GHz adds tens of dB of penetration loss.</p>
+          </section>
+
+          <section id="tdl" aria-labelledby="tdl-title">
+            <h2 id="tdl-title">3GPP TR 38.901 TDL multipath fading</h2>
+            <p>Small-scale wideband frequency selectivity is computed with the five standard Tapped Delay Line profiles from 3GPP TR 38.901 Section 7.7.2: NLOS Rayleigh profiles (TDL-A, TDL-B, TDL-C) and LOS Rician profiles (TDL-D, TDL-E). Tap delays scale linearly with the target RMS delay spread <var>σ<sub>τ</sub></var>, and Clark/Jakes sum-of-sinusoids fading generates complex tap gains <var>h<sub>ℓ</sub>(t)</var> that map to the wideband frequency transfer function:</p>
+            <p class="reference-equation"><code>H(f, t) = ∑<sub>ℓ</sub> h<sub>ℓ</sub>(t) e<sup>−j 2π f τ<sub>ℓ</sub></sup> &nbsp;·&nbsp; B<sub>coh</sub> ≈ 1 / (5 σ<sub>τ</sub>)</code></p>
+            <p><strong>Check in the explorer.</strong> On Tab 4, switch TDL-C from 30 ns to 300 ns delay spread: the coherence bandwidth shrinks by 10× (from ~6.7 MHz to ~0.67 MHz), turning flat 40 MHz fading into deep, closely spaced frequency-selective notches. Switching to TDL-D or TDL-E adds a dominant specular LOS component that damps notch depth.</p>
+          </section>
+
+          <section id="verification" aria-labelledby="verification-title">
+            <h2 id="verification-title">Verification and provenance</h2>
+            <p>The interactive explorer embeds precomputed JSON arrays generated directly by running the S³ Workbench Python modules (<code>satcom.orbit_geometry</code>, <code>satcom.doppler_delay</code>, <code>satcom.link_budget</code>, <code>satcom.interference</code>, <code>comms.tr38901_large_scale</code>, and <code>comms.tr38901_tdl</code>). No model equations are re-implemented in browser JavaScript.</p>
+            <p>The page footer displays the exact Workbench commit SHA and a SHA-256 prefix of the exported data payload so every plotted number traces cleanly to unit-tested Python code checked against ITU-R SG3 reference values, 3GPP TR 38.901 tables, and 3GPP TR 38.821 NTN kinematics benchmarks.</p>
+          </section>
+
+          <section id="limits" aria-labelledby="limits-title">
+            <h2 id="limits-title">Stated limits</h2>
+            <ul class="reference-coverage">
+              <li><strong>Generic synthetic parameters</strong><span>Transmit powers, antenna sizes, noise bandwidths and rain rates are educational baselines, not customer or fielded system specifications.</span></li>
+              <li><strong>Idealized Keplerian passes</strong><span>Orbit pass kinematics use circular Keplerian orbits (optional J2 secular drift in the Workbench) without full SGP4 drag or station-keeping maneuvers.</span></li>
+              <li><strong>No site-specific clutter on RF Comms yet</strong><span>3GPP TR 38.901 path-loss curves are statistical large-scale models; terrain-masked site-specific ray tracing and full wideband waveform BER simulation remain Workbench-side workflows.</span></li>
+              <li><strong>Fixed Saleh TWTA coefficients</strong><span>The jammer power-robbing sweep uses standard textbook Saleh TWT parameters for a single transparent transponder; multi-carrier intermodulation products are not plotted separately here.</span></li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Chatterguru Consulting LLC</span>
+      <nav aria-label="Footer">
+        <a href="s3-studio.html">Sensor Scenario Studio</a>
+        <a href="s3-engineering-reference.html">Engineering Reference</a>
+        <a href="s3-coverage-guide.html">Coverage Guide</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
