@@ -1,313 +1,276 @@
-/* S³ Web Workbench Shell (WEB-01) — Unified 4-priority navigation, execution-mode selector & provenance inspector */
+/* S³ Web Workbench Shell (WEB-01): four-priority navigation, execution-lane readout and provenance inspector.
+ *
+ * Public scope: civilian passive terrain, the fictional flight preview and ordinary communications examples.
+ * Scenes that show radar performance over real places are not offered here while they await a separate
+ * public-release review. Receipts fetched from this site are shown as plain text readouts; nothing here
+ * verifies a digest, and nothing fetched is ever treated as markup.
+ */
 (function () {
   "use strict";
 
   const STUDIOS = {
     flight: {
       id: "flight",
-      order: 1,
       title: "Flight Studio",
-      summary: "60 fps browser survey flight preview; full 4-camera, glass PFD, paired EO/IR/LiDAR and offline photogrammetry remain in the desktop PySide6 Workbench.",
+      summary: "Browser survey-flight preview (60 fps target on capable devices). The desktop Workbench adds four cameras, a glass PFD, paired EO/IR/LiDAR and offline photogrammetry.",
       presets: [
         {
           id: "survey-flight",
-          label: "Survey Flight Lab (Valley)",
+          label: "Survey Flight Lab (fictional valley)",
           src: "demos/s3/fly/index.html",
           standalone: "demos/s3/fly/index.html",
           guide: "s3-studio.html#examples",
           model: "flight.survey_valley_preview",
-          modelVersion: "browser-l0-preview",
-          lane: "Browser GPU (L0 Static)",
-          validity: "Fictional survey valley; keyboard & touch Chase/Inspect preview (desktop Workbench adds 4 cameras, glass PFD, paired EO/MWIR/LWIR/LiDAR & offline 3D Tiles).",
+          modelVersion: "browser preview (no versioned package)",
+          lane: "Browser GPU (L0 static)",
+          validity: "Fictional survey valley; keyboard and touch chase/inspect preview.",
           receiptUrl: null,
           extraLinks: [],
-          jobContract: {
-            schema: "s3-job-v1",
-            model: "flight.survey_valley_preview",
-            model_version: "browser-l0-preview",
-            params: { scene: "synthetic_survey_valley", camera_mode: "chase", autopilot: true },
-            limits: { max_seconds: 10, max_result_bytes: 2000000 },
-            client: { mode: "browser_static_l0" }
-          }
+          example: { model: "flight.survey_valley_preview", params: { scene: "synthetic_survey_valley", camera_mode: "chase" } }
         }
       ]
     },
     anywhere: {
       id: "anywhere",
-      order: 2,
       title: "Anywhere Scenario Studio",
-      summary: "Fixed-site USGS 3DEP terrain, 3D coverage, four-face AESA scenes and recorded radar replay with verifiable site/audit receipts.",
+      summary: "Public terrain and its provenance: where the elevation data came from, its resolution and datum, and how it was spot-checked.",
       presets: [
         {
-          id: "sabino-coverage",
-          label: "Sabino Canyon 3D Coverage",
-          src: "demos/s3/coverage/sabino-canyon/index.html",
-          standalone: "demos/s3/coverage/sabino-canyon/index.html",
+          id: "sabino-terrain",
+          label: "Sabino Canyon terrain and provenance",
+          src: null,
+          panel: "terrain",
+          standalone: "demos/s3/coverage/sabino-canyon/terrain-audit.json",
+          standaloneLabel: "Open the terrain audit ↗",
           guide: "s3-coverage-guide.html",
-          model: "scenario.radar_coverage_cesium",
+          model: "site.sabino_canyon_az terrain bundle",
           modelVersion: "studio-site-v2",
-          lane: "Precomputed Export (L0 Static)",
-          validity: "Fixed preset site (10 m USGS 3DEP analysis / 20 m display DEM; unconverted NAVD88). Spot-checked at 6 NOAA/NGS marks (0.355 m 5-GPS-OBS RMSE; 3.506 m all-6 RMSE); does not validate grid-wide terrain or radar performance.",
+          lane: "Precomputed site bundle (L0 static)",
+          validity: "10 m USGS 3DEP analysis grid (20 m display); heights in unconverted NAVD88. Spot-checked at six NOAA/NGS marks; this does not validate the whole grid.",
           receiptUrl: "demos/s3/coverage/sabino-canyon/terrain-audit.json",
           extraLinks: [
-            { label: "Terrain audit receipt", href: "demos/s3/coverage/sabino-canyon/terrain-audit.json" },
+            { label: "Terrain audit (JSON)", href: "demos/s3/coverage/sabino-canyon/terrain-audit.json" },
             { label: "OSM derivative GeoJSON (ODbL)", href: "demos/s3/coverage/sabino-canyon/osm-derivative.geojson", download: true }
           ],
-          jobContract: {
-            schema: "s3-job-v1",
-            model: "scenario.radar_coverage_cesium",
-            model_version: "studio-site-v2",
-            params: { preset_site: "sabino_canyon_az", weather: "clear", range_step_m: 100, azimuth_step_deg: 1.0 },
-            limits: { max_seconds: 90, max_result_bytes: 2000000 },
-            client: { mode: "browser_static_l0" }
-          }
-        },
-        {
-          id: "south-mountain-coverage",
-          label: "South Mountain 3D Coverage",
-          src: "demos/s3/coverage/south-mountain/index.html",
-          standalone: "demos/s3/coverage/south-mountain/index.html",
-          guide: "s3-coverage-guide.html",
-          model: "scenario.radar_coverage_cesium",
-          modelVersion: "packaged-site-v1",
-          lane: "Precomputed Export (L0 Static)",
-          validity: "Generic synthetic S-band, X-band coastal & X-band AESA radars on public USGS 3DEP terrain (single-ridge diffraction; multipath off).",
-          receiptUrl: null,
-          extraLinks: [],
-          jobContract: {
-            schema: "s3-job-v1",
-            model: "scenario.radar_coverage_cesium",
-            model_version: "packaged-site-v1",
-            params: { preset_site: "south_mountain", weather: "clear", range_step_m: 100, azimuth_step_deg: 1.0 },
-            limits: { max_seconds: 90, max_result_bytes: 2000000 },
-            client: { mode: "browser_static_l0" }
-          }
-        },
-        {
-          id: "king-farm-3d",
-          label: "King Farm 3D Studio",
-          src: "demos/s3/studio/king-farm/index.html",
-          standalone: "demos/s3/studio/king-farm/index.html",
-          guide: "s3-engineering-reference.html",
-          model: "studio.airborne_scenario_export",
-          modelVersion: "workbench-export",
-          lane: "Precomputed Export (L0 Static)",
-          validity: "Synthetic terrain stand-in with public USGS/NAIP imagery & OpenStreetMap buildings; display lenses are illustrative, not calibrated imagery.",
-          receiptUrl: null,
-          extraLinks: [],
-          jobContract: {
-            schema: "s3-job-v1",
-            model: "studio.airborne_scenario_export",
-            model_version: "workbench-export",
-            params: { preset_site: "king_farm", lenses: ["visual", "ir", "radar", "tactical"] },
-            limits: { max_seconds: 60, max_result_bytes: 4000000 },
-            client: { mode: "browser_static_l0" }
-          }
-        },
-        {
-          id: "south-mountain-3d",
-          label: "South Mountain Ridge 3D",
-          src: "demos/s3/studio/south-mountain/index.html",
-          standalone: "demos/s3/studio/south-mountain/index.html",
-          guide: "s3-engineering-reference.html",
-          model: "studio.airborne_scenario_export",
-          modelVersion: "workbench-export",
-          lane: "Precomputed Export (L0 Static)",
-          validity: "Public USGS 3DEP ridge terrain with synthetic targets and airborne radar.",
-          receiptUrl: null,
-          extraLinks: [],
-          jobContract: {
-            schema: "s3-job-v1",
-            model: "studio.airborne_scenario_export",
-            model_version: "workbench-export",
-            params: { preset_site: "south_mountain_i70" },
-            limits: { max_seconds: 60, max_result_bytes: 4000000 },
-            client: { mode: "browser_static_l0" }
-          }
-        },
-        {
-          id: "aesa-king-farm",
-          label: "4-Face AESA (King Farm)",
-          src: "demos/s3/aesa/king-farm-barn/index.html",
-          standalone: "demos/s3/aesa/king-farm-barn/index.html",
-          guide: "s3-engineering-reference.html",
-          model: "swt.four_face_aesa_export",
-          modelVersion: "aesa-export",
-          lane: "Precomputed Export (L0 Static)",
-          validity: "60 s synthetic four-face AESA search/track export with IQ cross-checks, mast thermal camera and airborne SAR chips.",
-          receiptUrl: null,
-          extraLinks: [],
-          jobContract: {
-            schema: "s3-job-v1",
-            model: "swt.four_face_aesa_export",
-            model_version: "aesa-export",
-            params: { preset_site: "king_farm_barn", duration_s: 60 },
-            limits: { max_seconds: 60, max_result_bytes: 4000000 },
-            client: { mode: "browser_static_l0" }
-          }
-        },
-        {
-          id: "recorded-replay",
-          label: "Recorded Radar Replay",
-          src: "demos/s3/recorded-crossing/index.html",
-          standalone: "demos/s3/recorded-crossing/index.html",
-          guide: "s3-engineering-reference.html#assurance",
-          model: "recording.retained_radar_replay",
-          modelVersion: "recorded-run",
-          lane: "Recorded Workbench Run (L0 Static)",
-          validity: "Retained Workbench RDM, truth, observation and tracker arrays at 2.5, 7.5, 12.5 and 17.5 s.",
-          receiptUrl: null,
-          extraLinks: [],
-          jobContract: {
-            schema: "s3-job-v1",
-            model: "recording.retained_radar_replay",
-            model_version: "recorded-run",
-            params: { bundle: "recorded-crossing", captures_s: [2.5, 7.5, 12.5, 17.5] },
-            limits: { max_seconds: 30, max_result_bytes: 2000000 },
-            client: { mode: "browser_static_l0" }
-          }
+          example: { model: "site.terrain_audit", params: { preset_site: "sabino_canyon_az" } }
         }
       ]
     },
     comms: {
       id: "comms",
-      order: 3,
       title: "RF Communications Studio",
-      summary: "Civilian 3GPP TR 38.901 large-scale path loss, LOS probability, O2I building penetration and TDL-A–E wideband frequency-selective fading.",
+      summary: "Civilian 3GPP TR 38.901 large-scale path loss, LOS probability, O2I building penetration and TDL-A–E frequency-selective fading.",
       presets: [
         {
           id: "tr38901-tdl",
           label: "3GPP TR 38.901 & TDL-A–E",
-          src: "demos/s3/comms-satcom/index.html?embed=1#tab-3gpp",
-          standalone: "demos/s3/comms-satcom/index.html#tab-3gpp",
+          src: "demos/s3/comms-satcom/index.html?embed=1#3gpp",
+          standalone: "demos/s3/comms-satcom/index.html#3gpp",
           guide: "s3-comms-satcom-guide.html#terrestrial",
           model: "comms.tr38901_tdl",
           modelVersion: "s3-comms-satcom-export-v2",
-          lane: "Precomputed Python Sweeps (L0 Static)",
-          validity: "3GPP TR 38.901 RMa/UMa/UMi/InH (0.7, 3.5, 28 GHz) + TDL-A..E (30, 100, 300 ns). Civilian statistical channel models; no live Python compute in L0.",
+          lane: "Precomputed Python sweeps (L0 static)",
+          validity: "RMa/UMa/UMi/InH at 0.7, 3.5 and 28 GHz; TDL-A..E at 30, 100 and 300 ns. Statistical channel models; no live Python on this lane.",
           receiptUrl: "demos/s3/comms-satcom/manifest.json",
-          extraLinks: [
-            { label: "Verifiable manifest.json", href: "demos/s3/comms-satcom/manifest.json" }
-          ],
-          jobContract: {
-            schema: "s3-job-v1",
-            model: "comms.tr38901_tdl",
-            model_version: "s3-comms-satcom-export-v2",
-            params: { scenario: "uma", fc_ghz: 3.5, o2i: "none", profile: "TDL-C", delay_spread_ns: 300, seed: 2026 },
-            limits: { max_seconds: 10, max_result_bytes: 2000000 },
-            client: { mode: "browser_static_l0" }
-          }
+          extraLinks: [{ label: "Export manifest (JSON)", href: "demos/s3/comms-satcom/manifest.json" }],
+          example: { model: "comms.tr38901_tdl", params: { scenario: "UMa", fc_ghz: 3.5, profile: "TDL-C", delay_spread_ns: 300, seed: 2026 } }
         }
       ]
     },
     satcom: {
       id: "satcom",
-      order: 4,
       title: "SATCOM Studio",
-      summary: "Civilian LEO/MEO/GEO pass kinematics, Doppler S-curves, ITU-R P.618/P.676/P.840 slant-path link budgets, ITU-R S.580/S.465 GSO coordination and Saleh TWTA backoff.",
+      summary: "Civilian LEO/MEO/GEO pass kinematics and Doppler, ITU-R P.618/P.676/P.840 link budgets, ITU-R S.580/S.465 GSO coordination masks and TWTA backoff.",
       presets: [
         {
           id: "satcom-orbits",
           label: "1. Orbit Pass & Doppler",
-          src: "demos/s3/comms-satcom/index.html?embed=1#tab-orbit",
-          standalone: "demos/s3/comms-satcom/index.html#tab-orbit",
+          src: "demos/s3/comms-satcom/index.html?embed=1#orbit",
+          standalone: "demos/s3/comms-satcom/index.html#orbit",
           guide: "s3-comms-satcom-guide.html#orbits",
           model: "satcom.orbit_kinematics",
           modelVersion: "s3-comms-satcom-export-v2",
-          lane: "Precomputed Python Sweeps (L0 Static)",
-          validity: "Idealized circular Keplerian passes (LEO 550/1200 km, MEO 8062 km, GEO 101° W) above 32.3° N synthetic reference terminal.",
+          lane: "Precomputed Python sweeps (L0 static)",
+          validity: "Idealized circular Keplerian passes (LEO 550/1200 km, MEO 8062 km, GEO 101° W) over a synthetic 32.3° N reference terminal.",
           receiptUrl: "demos/s3/comms-satcom/manifest.json",
-          extraLinks: [
-            { label: "Verifiable manifest.json", href: "demos/s3/comms-satcom/manifest.json" }
-          ],
-          jobContract: {
-            schema: "s3-job-v1",
-            model: "satcom.orbit_kinematics",
-            model_version: "s3-comms-satcom-export-v2",
-            params: { orbit: "leo_550", inclination_deg: 53.0, min_elevation_deg: 10.0, carrier_ghz: 20.0 },
-            limits: { max_seconds: 10, max_result_bytes: 2000000 },
-            client: { mode: "browser_static_l0" }
-          }
+          extraLinks: [{ label: "Export manifest (JSON)", href: "demos/s3/comms-satcom/manifest.json" }],
+          example: { model: "satcom.orbit_kinematics", params: { orbit: "leo_550", inclination_deg: 53.0, min_elevation_deg: 10.0, carrier_ghz: 20.0 } }
         },
         {
           id: "satcom-link",
           label: "2. ITU-R Link Budget",
-          src: "demos/s3/comms-satcom/index.html?embed=1#tab-link",
-          standalone: "demos/s3/comms-satcom/index.html#tab-link",
+          src: "demos/s3/comms-satcom/index.html?embed=1#link",
+          standalone: "demos/s3/comms-satcom/index.html#link",
           guide: "s3-comms-satcom-guide.html#atmosphere",
           model: "satcom.link_budget_itur",
           modelVersion: "s3-comms-satcom-export-v2",
-          lane: "Precomputed Python Sweeps (L0 Static)",
-          validity: "ITU-R P.618-13 rain + P.676 gas + P.840 cloud + scintillation across S/Ku/Ka/Q-band (5°–90° elevation), transparent vs. regenerative payload.",
+          lane: "Precomputed Python sweeps (L0 static)",
+          validity: "ITU-R P.618-13 rain, P.676 gas, P.840 cloud and scintillation across S/Ku/Ka/Q bands (5°–90° elevation); transparent vs. regenerative payload.",
           receiptUrl: "demos/s3/comms-satcom/manifest.json",
-          extraLinks: [
-            { label: "Verifiable manifest.json", href: "demos/s3/comms-satcom/manifest.json" }
-          ],
-          jobContract: {
-            schema: "s3-job-v1",
-            model: "satcom.link_budget_itur",
-            model_version: "s3-comms-satcom-export-v2",
-            params: { climate: "arid_sw", band: "ka_20", exceedance_pct: 0.1 },
-            limits: { max_seconds: 10, max_result_bytes: 2000000 },
-            client: { mode: "browser_static_l0" }
-          }
+          extraLinks: [{ label: "Export manifest (JSON)", href: "demos/s3/comms-satcom/manifest.json" }],
+          example: { model: "satcom.link_budget_itur", params: { climate: "arid_sw", band: "ka_20", exceedance_pct: 0.1 } }
         },
         {
           id: "satcom-coord",
           label: "3. GSO Coordination & TWTA",
-          src: "demos/s3/comms-satcom/index.html?embed=1#tab-coord",
-          standalone: "demos/s3/comms-satcom/index.html#tab-coord",
+          src: "demos/s3/comms-satcom/index.html?embed=1#coord",
+          standalone: "demos/s3/comms-satcom/index.html#coord",
           guide: "s3-comms-satcom-guide.html#coordination",
           model: "satcom.gso_coordination",
           modelVersion: "s3-comms-satcom-export-v2",
-          lane: "Precomputed Python Sweeps (L0 Static)",
-          validity: "Civilian ITU-R S.580-6 (D/λ >= 50) & S.465-6 earth-station masks + textbook Saleh TWTA IBO/OBO operating curve.",
+          lane: "Precomputed Python sweeps (L0 static)",
+          validity: "ITU-R S.580-6 (D/λ ≥ 50) and S.465-6 earth-station sidelobe masks plus a textbook Saleh TWTA input/output backoff curve.",
           receiptUrl: "demos/s3/comms-satcom/manifest.json",
-          extraLinks: [
-            { label: "Verifiable manifest.json", href: "demos/s3/comms-satcom/manifest.json" }
-          ],
-          jobContract: {
-            schema: "s3-job-v1",
-            model: "satcom.gso_coordination",
-            model_version: "s3-comms-satcom-export-v2",
-            params: { mask: "S.580", dish_diameter_m: 2.4, frequency_ghz: 12.0, slot_sep_deg: 2.0 },
-            limits: { max_seconds: 10, max_result_bytes: 2000000 },
-            client: { mode: "browser_static_l0" }
-          }
+          extraLinks: [{ label: "Export manifest (JSON)", href: "demos/s3/comms-satcom/manifest.json" }],
+          example: { model: "satcom.gso_coordination", params: { mask: "S.580", dish_diameter_m: 2.4, frequency_ghz: 12.0, slot_sep_deg: 2.0 } }
         }
       ]
     }
   };
+  const ORDER = ["flight", "anywhere", "comms", "satcom"];
 
-  const state = {
-    studioId: "anywhere",
-    presetId: "sabino-coverage",
-    inspectorOpen: true
-  };
+  const state = { studioId: "flight", presetId: "survey-flight", inspectorOpen: true };
 
-  const tabEls = Array.from(document.querySelectorAll(".wb-studio-tab"));
-  const presetBar = document.getElementById("wb-presets");
-  const frameEl = document.getElementById("wb-frame");
-  const stageTitleEl = document.getElementById("wb-stage-title");
-  const stageSummaryEl = document.getElementById("wb-stage-summary");
-  const openStandaloneEl = document.getElementById("wb-open-standalone");
-  const openGuideEl = document.getElementById("wb-open-guide");
-  const inspectorEl = document.getElementById("wb-inspector");
-  const bodyGridEl = document.getElementById("wb-body");
-  const toggleInspectorBtn = document.getElementById("wb-toggle-inspector");
-  const copyJobBtn = document.getElementById("wb-copy-job");
-  const offlineBanner = document.getElementById("wb-offline-banner");
+  const $ = (id) => document.getElementById(id);
+  const tabEls = ORDER.map((id) => $(`st-${id}`));
+  const presetBar = $("wb-presets");
+  const frameEl = $("wb-frame");
+  const frameWrap = $("wb-frame-wrap");
+  const panelEl = $("wb-panel");
+  const panelBody = $("wb-panel-body");
+  const stageEl = $("wb-main");
+  const stageTitleEl = $("wb-stage-title");
+  const stageSummaryEl = $("wb-stage-summary");
+  const openStandaloneEl = $("wb-open-standalone");
+  const openGuideEl = $("wb-open-guide");
+  const inspectorEl = $("wb-inspector");
+  const bodyGridEl = $("wb-body");
+  const toggleInspectorBtn = $("wb-toggle-inspector");
+  const copyJobBtn = $("wb-copy-job");
+  const offlineBanner = $("wb-offline-banner");
+  const pvModel = $("pv-model");
+  const pvVersion = $("pv-version");
+  const pvLane = $("pv-lane");
+  const pvValidity = $("pv-validity");
+  const pvReceipt = $("pv-receipt");
+  const pvLinks = $("pv-links");
+  const jobJsonEl = $("wb-job-json");
+  const COPY_LABEL = copyJobBtn.textContent;
 
-  const pvModel = document.getElementById("pv-model");
-  const pvVersion = document.getElementById("pv-version");
-  const pvLane = document.getElementById("pv-lane");
-  const pvValidity = document.getElementById("pv-validity");
-  const pvReceipt = document.getElementById("pv-receipt");
-  const pvLinks = document.getElementById("pv-links");
-  const jobJsonEl = document.getElementById("wb-job-json");
+  // ---- Receipts: fetched JSON is validated and rendered as text only -------------------------------
+  const HEX = /^[0-9a-f]+$/i;
+  const SAFE_ID = /^[A-Za-z0-9_.:-]{1,96}$/;
+  const receiptCache = new Map(); // url -> parsed summary (array of [label, value] pairs) or Error
+  let receiptSeq = 0;
 
-  const receiptCache = new Map();
+  function hexPrefix(value, min, max, keep) {
+    return typeof value === "string" && value.length >= min && value.length <= max && HEX.test(value)
+      ? value.slice(0, keep).toLowerCase() : null;
+  }
 
+  function finiteNumber(value) {
+    return typeof value === "number" && Number.isFinite(value) ? value : null;
+  }
+
+  function summarizeReceipt(doc) {
+    if (!doc || typeof doc !== "object" || Array.isArray(doc)) return null;
+    const rows = [];
+    const commit = hexPrefix(doc.source_commit, 7, 40, 12);
+    const payload = hexPrefix(doc.payload_sha256, 64, 64, 16);
+    if (commit && payload) {
+      rows.push(["Source commit", commit]);
+      rows.push(["Clean tree", doc.source_tree_clean === true ? "yes" : "no or not stated"]);
+      rows.push(["Payload SHA-256", `${payload}…`]);
+      return rows;
+    }
+    const audit = hexPrefix(doc.audit_digest, 16, 128, 16);
+    if (audit && typeof doc.bundle_id === "string" && SAFE_ID.test(doc.bundle_id)) {
+      rows.push(["Bundle", doc.bundle_id]);
+      rows.push(["Audit digest", `${audit}…`]);
+      const s = doc.summary && typeof doc.summary === "object" ? doc.summary : {};
+      const five = finiteNumber(s.five_gps_obs_marks_rmse_m);
+      const six = finiteNumber(s.all_six_marks_rmse_m);
+      if (five !== null) rows.push(["RMSE, five GPS-observed marks", `${five} m`]);
+      if (six !== null) rows.push(["RMSE, all six marks", `${six} m`]);
+      return rows;
+    }
+    return null;
+  }
+
+  function renderReceipt(url, summary) {
+    pvReceipt.replaceChildren();
+    const note = document.createElement("span");
+    note.className = "wb-note";
+    if (summary instanceof Error) {
+      note.textContent = `Receipt unavailable (${summary.message}).`;
+      pvReceipt.append(note);
+      return;
+    }
+    if (!summary) {
+      note.textContent = "Receipt loaded but not in a recognised format; nothing is shown from it.";
+      pvReceipt.append(note);
+      return;
+    }
+    const list = document.createElement("dl");
+    list.className = "wb-receipt-kv";
+    summary.forEach(([label, value]) => {
+      const dt = document.createElement("dt");
+      dt.textContent = label;
+      const dd = document.createElement("dd");
+      const code = document.createElement("code");
+      code.textContent = value;
+      dd.append(code);
+      list.append(dt, dd);
+    });
+    note.textContent = `Readout of ${url.split("/").pop()} as published; not verified in your browser.`;
+    pvReceipt.append(list, note);
+  }
+
+  async function loadReceipt(url) {
+    const seq = ++receiptSeq;
+    if (!url) {
+      pvReceipt.textContent = "No separate receipt for this workspace.";
+      return;
+    }
+    if (receiptCache.has(url)) {
+      renderReceipt(url, receiptCache.get(url));
+      return;
+    }
+    pvReceipt.textContent = "Loading receipt…";
+    let summary;
+    try {
+      const resp = await fetch(url, { credentials: "same-origin" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      summary = summarizeReceipt(await resp.json());
+      receiptCache.set(url, summary);
+    } catch (err) {
+      summary = err instanceof Error ? err : new Error(String(err));
+    }
+    if (seq !== receiptSeq) return; // a different workspace was selected while this was loading
+    renderReceipt(url, summary);
+  }
+
+  // ---- Static terrain panel (no 3D scene) --------------------------------------------------------
+  function renderPanel(preset) {
+    panelBody.replaceChildren();
+    const p1 = document.createElement("p");
+    p1.textContent = preset.validity;
+    const p2 = document.createElement("p");
+    p2.textContent = "The provenance inspector shows the published terrain audit. 3D site scenes that display "
+      + "radar performance are not part of the public Workbench while they await a separate release review.";
+    const links = document.createElement("p");
+    preset.extraLinks.forEach((lnk, i) => {
+      if (i) links.append(" · ");
+      const a = document.createElement("a");
+      a.href = lnk.href;
+      a.textContent = lnk.label;
+      if (lnk.download) a.setAttribute("download", "");
+      links.append(a);
+    });
+    panelBody.append(p1, p2, links);
+  }
+
+  // ---- Online state: the banner says what really works offline ------------------------------------
   function updateOnlineState() {
     offlineBanner.hidden = navigator.onLine !== false;
   }
@@ -321,39 +284,12 @@
     bodyGridEl.classList.toggle("inspector-closed", !state.inspectorOpen);
     toggleInspectorBtn.setAttribute("aria-expanded", state.inspectorOpen ? "true" : "false");
   }
-
   toggleInspectorBtn.addEventListener("click", () => setInspector(!state.inspectorOpen));
 
-  async function loadReceipt(url) {
-    if (!url) {
-      pvReceipt.textContent = "Embedded page provenance (no separate JSON receipt)";
-      return;
-    }
-    if (receiptCache.has(url)) {
-      pvReceipt.innerHTML = receiptCache.get(url);
-      return;
-    }
-    pvReceipt.textContent = "Loading receipt…";
-    try {
-      const resp = await fetch(url);
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const doc = await resp.json();
-      let html = "";
-      if (doc.payload_sha256 && doc.source_commit) {
-        html = `Commit <code>${doc.source_commit.slice(0, 12)}</code> (clean=${Boolean(doc.source_tree_clean)}) · SHA-256 <code>${doc.payload_sha256.slice(0, 16)}…</code>`;
-      } else if (doc.audit_digest && doc.bundle_id) {
-        html = `Bundle <code>${doc.bundle_id}</code> · Audit <code>${doc.audit_digest.slice(0, 16)}…</code> (5-GPS RMSE ${doc.summary.five_gps_obs_marks_rmse_m} m; all-6 ${doc.summary.all_six_marks_rmse_m} m)`;
-      } else {
-        html = `Loaded receipt (${url})`;
-      }
-      receiptCache.set(url, html);
-      pvReceipt.innerHTML = html;
-    } catch (err) {
-      pvReceipt.textContent = `Receipt unavailable offline (${err.message})`;
-    }
-  }
-
+  // ---- Rendering ----------------------------------------------------------------------------------
   function renderPreset(studio, preset, syncHash) {
+    const focusedPreset = document.activeElement && document.activeElement.dataset
+      ? document.activeElement.dataset.preset : undefined;
     state.studioId = studio.id;
     state.presetId = preset.id;
 
@@ -362,8 +298,9 @@
       btn.setAttribute("aria-selected", active ? "true" : "false");
       btn.tabIndex = active ? 0 : -1;
     });
+    stageEl.setAttribute("aria-labelledby", `st-${studio.id}`);
 
-    presetBar.innerHTML = "";
+    presetBar.replaceChildren();
     studio.presets.forEach((p) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -374,15 +311,27 @@
       btn.addEventListener("click", () => renderPreset(studio, p, true));
       presetBar.appendChild(btn);
     });
+    if (focusedPreset) {
+      const again = presetBar.querySelector(`[data-preset="${focusedPreset}"]`);
+      if (again) again.focus(); // keep keyboard focus on the preset that was just activated
+    }
 
     stageTitleEl.textContent = `${studio.title} · ${preset.label}`;
     stageSummaryEl.textContent = studio.summary;
     openStandaloneEl.href = preset.standalone;
+    openStandaloneEl.textContent = preset.standaloneLabel || "Open full screen ↗";
     openGuideEl.href = preset.guide;
 
-    // Update iframe cleanly (avoid unnecessary reload if only hash changed on same base path)
-    if (frameEl.getAttribute("src") !== preset.src) {
-      frameEl.setAttribute("src", preset.src);
+    if (preset.src) {
+      panelEl.hidden = true;
+      frameWrap.hidden = false;
+      if (frameEl.getAttribute("src") !== preset.src) frameEl.setAttribute("src", preset.src);
+      frameEl.title = `${studio.title}: ${preset.label}`;
+    } else {
+      frameWrap.hidden = true;
+      if (frameEl.getAttribute("src") !== "about:blank") frameEl.setAttribute("src", "about:blank");
+      renderPanel(preset);
+      panelEl.hidden = false;
     }
 
     pvModel.textContent = preset.model;
@@ -390,7 +339,7 @@
     pvLane.textContent = preset.lane;
     pvValidity.textContent = preset.validity;
 
-    pvLinks.innerHTML = "";
+    pvLinks.replaceChildren();
     preset.extraLinks.forEach((lnk) => {
       const a = document.createElement("a");
       a.href = lnk.href;
@@ -399,19 +348,18 @@
       pvLinks.appendChild(a);
     });
 
-    jobJsonEl.textContent = JSON.stringify(preset.jobContract, null, 2);
+    const example = { schema: "s3-job-v1", model: preset.example.model, params: preset.example.params, client: { mode: "browser" } };
+    jobJsonEl.textContent = JSON.stringify(example, null, 2);
     loadReceipt(preset.receiptUrl);
 
     if (syncHash) {
       const nextHash = `#${studio.id}/${preset.id}`;
-      if (window.location.hash !== nextHash) {
-        history.replaceState(null, "", nextHash);
-      }
+      if (window.location.hash !== nextHash) history.replaceState(null, "", nextHash);
     }
   }
 
   function selectStudio(studioId, presetId, syncHash) {
-    const studio = STUDIOS[studioId] || STUDIOS.anywhere;
+    const studio = STUDIOS[studioId] || STUDIOS.flight;
     const preset = studio.presets.find((p) => p.id === presetId) || studio.presets[0];
     renderPreset(studio, preset, syncHash);
   }
@@ -419,46 +367,41 @@
   tabEls.forEach((btn, idx) => {
     btn.addEventListener("click", () => selectStudio(btn.dataset.studio, null, true));
     btn.addEventListener("keydown", (ev) => {
-      if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
-        ev.preventDefault();
-        const nextIdx = (idx + (ev.key === "ArrowRight" ? 1 : -1) + tabEls.length) % tabEls.length;
-        tabEls[nextIdx].focus();
-        selectStudio(tabEls[nextIdx].dataset.studio, null, true);
-      }
+      let next = null;
+      if (ev.key === "ArrowRight") next = (idx + 1) % tabEls.length;
+      else if (ev.key === "ArrowLeft") next = (idx - 1 + tabEls.length) % tabEls.length;
+      else if (ev.key === "Home") next = 0;
+      else if (ev.key === "End") next = tabEls.length - 1;
+      if (next === null) return;
+      ev.preventDefault();
+      selectStudio(tabEls[next].dataset.studio, null, true);
+      tabEls[next].focus();
     });
   });
 
   copyJobBtn.addEventListener("click", async () => {
-    const text = jobJsonEl.textContent || "";
     try {
-      await navigator.clipboard.writeText(text);
-      copyJobBtn.textContent = "Copied s3-job-v1 JSON";
-      setTimeout(() => { copyJobBtn.textContent = "Copy s3-job-v1 JSON"; }, 1800);
+      await navigator.clipboard.writeText(jobJsonEl.textContent || "");
+      copyJobBtn.textContent = "Copied";
     } catch {
-      copyJobBtn.textContent = "Copy blocked — select JSON below";
-      setTimeout(() => { copyJobBtn.textContent = "Copy s3-job-v1 JSON"; }, 2000);
+      copyJobBtn.textContent = "Copy blocked: select the JSON below";
     }
+    setTimeout(() => { copyJobBtn.textContent = COPY_LABEL; }, 1800);
   });
 
   function applyHash() {
     const raw = (window.location.hash || "").replace(/^#/, "");
-    if (!raw) {
-      selectStudio(state.studioId, state.presetId, false);
-      return;
-    }
     const [sId, pId] = raw.split("/");
-    if (STUDIOS[sId]) {
-      selectStudio(sId, pId || null, false);
-    } else {
-      selectStudio(state.studioId, state.presetId, false);
-    }
+    if (STUDIOS[sId]) selectStudio(sId, pId || null, false);
+    else selectStudio(state.studioId, state.presetId, false);
   }
 
-  // Default collapsed inspector on narrow mobile viewports so the 3D/plot workspace gets priority
-  if (window.innerWidth <= 980) {
-    setInspector(false);
-  }
+  // Start with the inspector collapsed on narrow screens so the workspace gets the room.
+  if (window.innerWidth <= 980) setInspector(false);
 
   window.addEventListener("hashchange", applyHash);
   applyHash();
+
+  // Test hook (no behaviour change): lets the browser check exercise the receipt parser directly.
+  window.S3Workbench = Object.freeze({ summarizeReceipt, studios: ORDER.slice(), clearReceiptCache: () => receiptCache.clear() });
 })();

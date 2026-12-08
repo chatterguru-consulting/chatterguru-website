@@ -62,6 +62,23 @@ class S3WorkbenchShellTest(unittest.TestCase):
         for rel in set(re.findall(r'"(demos/s3/[^"?#]+|s3-[a-z0-9-]+\.html)"', js_text)):
             self.assertTrue((SITE / rel).is_file(), f"Missing target referenced by s3-workbench.js: {rel}")
 
+        # Public scope: no radar-performance or recorded-radar scenes in the Workbench navigation
+        for scene in ("demos/s3/coverage/sabino-canyon/index.html", "demos/s3/coverage/south-mountain/index.html",
+                      "demos/s3/studio/", "demos/s3/aesa/", "demos/s3/recorded-crossing/"):
+            self.assertNotIn(scene, js_text, f"Workbench must not navigate to {scene} pending release review")
+        self.assertNotRegex(js_text, r"\b(jam|jammer|jamming)\b")
+        # Fetched receipts are never treated as markup
+        self.assertNotIn("innerHTML", js_text)
+        self.assertNotIn("insertAdjacentHTML", js_text)
+        # The example request is labelled as illustrative, not as an executable contract
+        html = (SITE / "s3-workbench.html").read_text(encoding="utf-8")
+        self.assertIn("Illustrative only", html)
+        self.assertNotIn("Offline-safe", html)
+        self.assertNotRegex(html, r"(?i)verifiable")
+        self.assertNotRegex(js_text, r"(?i)verifiable")
+        # Tabs control a real tabpanel
+        self.assertIn('id="wb-main" role="tabpanel"', html)
+
         # s3-studio.html links to s3-workbench.html
         studio_html = (SITE / "s3-studio.html").read_text(encoding="utf-8")
         self.assertIn('href="s3-workbench.html"', studio_html)

@@ -162,6 +162,9 @@ def _set_viewport(cdp: _CDPSession, width: int, height: int, mobile: bool) -> No
 
 
 def _check_comms_satcom(cdp: _CDPSession, origin: str, label: str, width: int, height: int, mobile: bool) -> None:
+    # Leave the previous page first so its late map-tile requests are not counted against this one.
+    cdp.send("Page.navigate", {"url": "about:blank"})
+    cdp.drain(0.8)
     cdp.console_errors.clear()
     cdp.page_errors.clear()
     cdp.requests.clear()

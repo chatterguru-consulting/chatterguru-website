@@ -1135,14 +1135,19 @@ footer.prov code { color: var(--text); font-size: 11.5px; word-break: break-all;
     tabPanels.forEach((p) => {
       p.hidden = p.getAttribute("aria-labelledby") !== id;
     });
-    if (syncHash && window.location.hash !== "#" + id) {
-      history.replaceState(null, "", "#" + id);
+    const shortHash = "#" + id.replace(/^tab-/, "");
+    if (syncHash && window.location.hash !== shortHash) {
+      history.replaceState(null, "", shortHash);
     }
     renderActive();
   }
+  // Deep links name a tab without matching an element id (#orbit rather than #tab-orbit), so
+  // following one never moves keyboard focus into this page when it is embedded. The older
+  // #tab-orbit form is still accepted.
   function applyHashTab() {
     const h = (window.location.hash || "").replace(/^#/, "");
-    if (validTabIds.has(h)) activateTab(h, false);
+    const id = validTabIds.has("tab-" + h) ? "tab-" + h : h;
+    if (validTabIds.has(id)) activateTab(id, false);
   }
   tabBtns.forEach((b) => b.addEventListener("click", () => activateTab(b.id, true)));
   window.addEventListener("hashchange", applyHashTab);

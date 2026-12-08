@@ -43,35 +43,72 @@ def _check_workbench(cdp: _CDPSession, origin: str, label: str, width: int, heig
             host = urlsplit(u).hostname
             assert host in ALLOWED_SABINO_EXTERNAL, f"[{label}] Disallowed external host: {u}"
 
-    # Verify all 4 priority tabs, inspector toggle, provenance receipts, and mobile overflow
+    # Four tabs, receipts, races, hostile receipts, keyboard focus and overflow
     res = cdp.eval_js(
         """(async () => {
           const out = {};
           const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-          // Open inspector if collapsed on mobile
-          const insp = document.getElementById('wb-inspector');
-          if (insp.hidden) document.getElementById('wb-toggle-inspector').click();
-          await sleep(200);
-          out.sabinoReceipt = document.getElementById('pv-receipt').textContent;
-          out.sabinoModel = document.getElementById('pv-model').textContent;
+          const $ = (id) => document.getElementById(id);
+          const waitFor = async (fn, ms = 4000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await sleep(50); } return false; };
+          if ($('wb-inspector').hidden) $('wb-toggle-inspector').click();
+          await sleep(100);
+          out.defaultModel = $('pv-model').textContent;
+          out.defaultSrc = $('wb-frame').getAttribute('src');
+          out.defaultLabelledBy = $('wb-main').getAttribute('aria-labelledby');
 
-          document.getElementById('st-flight').click();
-          await sleep(150);
-          out.flightModel = document.getElementById('pv-model').textContent;
-          out.flightSrc = document.getElementById('wb-frame').getAttribute('src');
+          $('st-anywhere').click();
+          await waitFor(() => $('pv-receipt').textContent.includes('sitev2-'));
+          out.terrainReceipt = $('pv-receipt').textContent;
+          out.terrainFrameHidden = $('wb-frame-wrap').hidden;
+          out.terrainPanelShown = !$('wb-panel').hidden;
+          out.terrainFrameSrc = $('wb-frame').getAttribute('src');
+          out.labelledBy = $('wb-main').getAttribute('aria-labelledby');
 
-          document.getElementById('st-comms').click();
-          await sleep(300);
-          out.commsModel = document.getElementById('pv-model').textContent;
-          out.commsSrc = document.getElementById('wb-frame').getAttribute('src');
-          out.commsReceipt = document.getElementById('pv-receipt').textContent;
+          $('st-comms').click();
+          await waitFor(() => $('pv-receipt').textContent.includes('Payload SHA-256'));
+          out.commsModel = $('pv-model').textContent;
+          out.commsSrc = $('wb-frame').getAttribute('src');
+          out.commsReceipt = $('pv-receipt').textContent;
 
-          document.getElementById('st-satcom').click();
-          await sleep(200);
-          out.satcomModel = document.getElementById('pv-model').textContent;
+          // Race: a slow receipt for the terrain workspace must not overwrite the flight workspace.
+          window.S3Workbench.clearReceiptCache();
+          let slowCalls = 0;
+          const realFetch = window.fetch;
+          window.fetch = (url, opts) => new Promise((res) => (slowCalls++, setTimeout(() => res(realFetch('demos/s3/coverage/sabino-canyon/terrain-audit.json?slow=1', opts)), 700)));
+          location.hash = '#anywhere/sabino-terrain';
+          await sleep(50);
+          $('st-flight').click();
+          await sleep(1200);
+          window.fetch = realFetch;
+          out.raceReceipt = $('pv-receipt').textContent;
+          out.raceModel = $('pv-model').textContent;
+          out.slowCalls = slowCalls;
+
+          // Hostile or malformed receipts are refused or shown as text.
+          const S = window.S3Workbench.summarizeReceipt;
+          out.hostile = S({ audit_digest: 'a'.repeat(64), bundle_id: '<img src=x onerror=alert(1)>', summary: {} });
+          out.badHex = S({ source_commit: 'zz'.repeat(20), payload_sha256: 'a'.repeat(64) });
+          out.arr = S([1, 2]);
+          out.good = S({ source_commit: 'a'.repeat(40), payload_sha256: 'b'.repeat(64), source_tree_clean: true });
+          out.imgs = document.querySelectorAll('#pv-receipt img, #pv-receipt script').length;
+
+          // Keyboard: ArrowRight moves selection and focus; End jumps to SATCOM.
+          $('st-flight').focus();
+          $('st-flight').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+          await sleep(100);
+          out.afterArrow = document.activeElement.id + ':' + $('st-anywhere').getAttribute('aria-selected');
+          document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+          await sleep(100);
+          out.afterEnd = document.activeElement.id;
+          out.satcomModel = $('pv-model').textContent;
           out.satcomPresets = document.querySelectorAll('#wb-presets button').length;
-          out.jobSchema = JSON.parse(document.getElementById('wb-job-json').textContent).schema;
-          out.laneOptions = document.getElementById('wb-lane-select').options.length;
+          // Activating a preset keeps focus on it after the bar re-renders.
+          const second = document.querySelectorAll('#wb-presets button')[1];
+          second.focus(); second.click();
+          await sleep(100);
+          out.presetFocus = document.activeElement.dataset.preset;
+          out.job = JSON.parse($('wb-job-json').textContent);
+          out.laneOptions = $('wb-lane-select').options.length;
           out.scrollWidth = document.documentElement.scrollWidth;
           out.innerWidth = window.innerWidth;
           return out;
@@ -79,17 +116,26 @@ def _check_workbench(cdp: _CDPSession, origin: str, label: str, width: int, heig
     )
     cdp.drain(0.6)
     assert not cdp.page_errors, f"[{label}] Page errors after tab switching: {cdp.page_errors}"
-    assert "sitev2-" in res["sabinoReceipt"], f"[{label}] Sabino audit receipt did not load: {res}"
-    assert res["flightModel"] == "flight.survey_valley_preview", f"[{label}] Flight tab failed: {res}"
-    assert res["commsModel"] == "comms.tr38901_tdl" and "#tab-3gpp" in res["commsSrc"], f"[{label}] Comms tab failed: {res}"
-    assert "SHA-256" in res["commsReceipt"], f"[{label}] Comms manifest receipt did not load: {res}"
+    assert res["defaultModel"] == "flight.survey_valley_preview" and res["defaultSrc"] == "demos/s3/fly/index.html", res
+    assert res["defaultLabelledBy"] == "st-flight", res
+    assert "sitev2-" in res["terrainReceipt"] and "not verified" in res["terrainReceipt"], f"[{label}] terrain receipt: {res}"
+    assert res["terrainFrameHidden"] and res["terrainPanelShown"] and res["terrainFrameSrc"] == "about:blank", res
+    assert res["labelledBy"] == "st-anywhere", res
+    assert res["commsModel"] == "comms.tr38901_tdl" and res["commsSrc"].endswith("#3gpp"), f"[{label}] Comms tab failed: {res}"
+    assert "Payload SHA-256" in res["commsReceipt"], f"[{label}] Comms manifest receipt did not load: {res}"
+    assert res["raceModel"] == "flight.survey_valley_preview" and res["slowCalls"] == 1, res
+    assert "sitev2-" not in res["raceReceipt"], f"[{label}] stale receipt overwrote the active workspace: {res}"
+    assert res["hostile"] is None and res["badHex"] is None and res["arr"] is None and res["good"], res
+    assert res["imgs"] == 0, res
+    assert res["afterArrow"] == "st-anywhere:true" and res["afterEnd"] == "st-satcom", res
     assert res["satcomModel"] == "satcom.orbit_kinematics" and res["satcomPresets"] == 3, f"[{label}] SATCOM tab failed: {res}"
-    assert res["jobSchema"] == "s3-job-v1", f"[{label}] Unexpected job schema: {res}"
+    assert res["presetFocus"] == "satcom-link", res
+    assert res["job"]["schema"] == "s3-job-v1" and res["job"]["client"]["mode"] == "browser" and "limits" not in res["job"], res
     assert res["laneOptions"] == 1, f"[{label}] Expected 1 reachable L0 lane: {res}"
     assert res["scrollWidth"] <= res["innerWidth"] + 1, (
         f"[{label}] Horizontal overflow: scrollWidth={res['scrollWidth']} > innerWidth={res['innerWidth']}"
     )
-    print(f"PASS s3-workbench ({label} {width}x{height}): 4/4 studios, live receipts, s3-job-v1, overflow=0")
+    print(f"PASS s3-workbench ({label} {width}x{height}): 4/4 studios, receipts as text, stale-fetch guard, hostile receipts refused, keyboard focus, overflow=0")
 
 
 def main() -> int:
