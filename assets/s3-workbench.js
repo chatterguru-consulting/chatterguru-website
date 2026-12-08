@@ -12,7 +12,7 @@
     flight: {
       id: "flight",
       title: "Flight Studio",
-      summary: "Browser survey-flight preview (60 fps target on capable devices). The desktop Workbench adds four cameras, a glass PFD, paired EO/IR/LiDAR and offline photogrammetry.",
+      summary: "Browser flight previews: a fictional survey valley, and real Sabino Canyon terrain with four cameras and a glass PFD. The desktop Workbench adds paired EO/IR/LiDAR sensors and offline photogrammetry.",
       presets: [
         {
           id: "survey-flight",

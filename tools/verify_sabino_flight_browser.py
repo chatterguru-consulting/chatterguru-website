@@ -43,6 +43,8 @@ def _check_sabino_flight(cdp: _CDPSession, origin: str, label: str, width: int, 
           const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
           const $ = (id) => document.getElementById(id);
           const out = {};
+          for (let i = 0; i < 200 && !window.sabinoFlight; i++) await sleep(100);  // terrain loads async
+          if (!window.sabinoFlight) throw new Error('flight studio did not initialise within 20 s');
           out.hasCesiumCanvas = Boolean(document.querySelector('#flightScene canvas'));
           out.initial = window.sabinoFlight.inspect();
 
