@@ -59,6 +59,7 @@
           <a href="#sar">SAR image formation</a>
           <a href="#thermal">Thermal imaging</a>
           <a href="#lidar">LiDAR and fusion</a>
+          <a href="#comms-satcom">RF Comms and SATCOM</a>
           <a href="#assurance">Verification and replay</a>
           <a href="#coverage">Documentation coverage</a>
         </nav>
@@ -142,6 +143,13 @@
             <p>This scalar example assumes two independent, unbiased estimates of the same quantity. Two independent position measurements with 2 m standard deviation give a fused standard deviation of about 1.41 m. Shared inputs can correlate the errors. A public evidence example should identify the input sources, time alignment, uncertainty assumptions, and a correlated-input control.</p>
           </section>
 
+          <section id="comms-satcom" aria-labelledby="comms-satcom-title">
+            <h2 id="comms-satcom-title">RF Comms and SATCOM channels</h2>
+            <p>The S³ Workbench includes Python engines for both space-to-ground satellite links (LEO, MEO and GEO) and terrestrial RF channels (3GPP TR 38.901). Space links combine Keplerian look angles and Doppler kinematics with ITU-R P.676 gas, P.840 cloud, P.618 rain and scintillation losses, ITU-R S.580/S.465 GSO adjacent-satellite coordination, and Saleh TWTA operating-point backoff. Terrestrial links compute RMa, UMa, UMi and InH large-scale path loss, LOS probability, O2I wall loss, and TDL-A–E wideband frequency-selective fading.</p>
+            <p class="reference-equation"><code>A<sub>T</sub>(p) = A<sub>G</sub>(p) + √[(A<sub>R</sub>(p) + A<sub>C</sub>(p))² + A<sub>S</sub>(p)²] &nbsp;·&nbsp; H(f, t) = ∑<sub>ℓ</sub> h<sub>ℓ</sub>(t) e<sup>−j 2π f τ<sub>ℓ</sub></sup></code></p>
+            <p><strong>Check in the explorer.</strong> Compare arid vs. temperate Ka-band rain fade, GSO C/I vs. orbital slot spacing, Saleh TWTA backoff compression, and how TDL delay spread narrows coherence bandwidth. <a href="demos/s3/comms-satcom/index.html">Open the Comms &amp; SATCOM explorer</a> · <a href="s3-comms-satcom-guide.html">Read the Comms &amp; SATCOM model guide</a></p>
+          </section>
+
           <section id="assurance" aria-labelledby="assurance-title">
             <h2 id="assurance-title">Verification and replay</h2>
             <dl class="reference-views">
@@ -165,7 +173,8 @@
               <li><strong>Radar processing, plots, and tracking</strong><span>Public equations for RDM, CA-CFAR, the scan Kalman model, and pulse compression. Waveform variants, clutter distributions, adaptive processing, and end-to-end uncertainty remain areas for additional reviewed references. <a href="#rdm">Read the processing guide</a>.</span></li>
               <li><strong>SAR and thermal radiometry</strong><span>Public equations, validity rules, and synthetic examples. Publish measured comparison and calibration evidence where available. <a href="#sar">Read the SAR guide</a> · <a href="#thermal">Read the thermal guide</a>.</span></li>
               <li><strong>LiDAR, sensor fusion, and debrief</strong><span>LiDAR and fusion theory are introduced above. Public, revision-bound replays and worked debrief scoring examples are coverage gaps. <a href="#lidar">Read the theory notes</a>.</span></li>
-              <li><strong>Radar coverage and performance</strong><span>Terrain line of sight, diffraction, weather, clutter, detection, accuracy, tracking and phased-array time budget, with worked examples and limits. <a href="s3-coverage-guide.html">Read the coverage model guide</a>.</span></li>
+              <li><strong>Radar coverage and performance</strong><span>Terrain line of sight, diffraction, weather, clutter, detection, accuracy, tracking and phased-array time budget across South Mountain and Sabino Canyon, with worked examples and limits. <a href="s3-coverage-guide.html">Read the coverage model guide</a>.</span></li>
+              <li><strong>RF Comms and SATCOM channels</strong><span>Orbit pass kinematics and Doppler, ITU-R P.618/P.676/P.840 link budgets, ITU-R S.580/S.465 GSO coordination, Saleh TWTA backoff, and 3GPP TR 38.901 propagation and TDL fading, backed by precomputed Python sweeps. <a href="s3-comms-satcom-guide.html">Read the Comms &amp; SATCOM guide</a> · <a href="demos/s3/comms-satcom/index.html">Open the explorer</a>.</span></li>
               <li><strong>Governance and authoring</strong><span>The public export reports exercised gate controls and tracks owner sign-off. A full authoring walkthrough could tie those controls to a reviewable scenario. <a href="#assurance">Read how to interpret evidence</a>.</span></li>
             </ul>
           </section>

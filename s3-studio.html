@@ -68,7 +68,8 @@
           <article class="card demo-card">
             <span class="badge preview">Interactive preview</span>
             <h3>Survey Flight Lab</h3>
-            <p>Follow a fictional research aircraft over a survey valley, then take the controls. Fly with a keyboard or touch controls and switch between Chase and Inspect views.</p>
+            <p>Follow a fictional research aircraft over a survey valley, then take the controls. Fly with a keyboard or touch controls and switch between Chase and Inspect views in this lightweight browser preview.</p>
+            <p class="meta">In the desktop S³ Workbench, Flight Studio also adds four camera modes, a glass primary flight display, paired EO/MWIR/LWIR and terrain-LiDAR survey sensors, a guided King Farm flyby, and offline photogrammetry 3D Tiles with synthetic thermal and range views.</p>
             <a class="button" href="demos/s3/fly/index.html">Open Survey Flight</a>
           </article>
           <article class="card demo-card">
@@ -91,6 +92,22 @@
             <p class="meta">Synthetic radar models on public terrain, OpenStreetMap buildings and USGS basemaps. Detection follows SINR with forest-ridge clutter, CFAR loss and single-ridge diffraction; multipath is not modelled.</p>
             <a class="button" href="demos/s3/coverage/south-mountain/index.html">Open coverage in 3D</a>
             <a class="button secondary" href="s3-coverage-guide.html">Read the model guide</a>
+          </article>
+          <article class="card demo-card">
+            <span class="badge preview">Fixed-site · Coverage</span>
+            <h3>Sabino Canyon radar coverage in 3D</h3>
+            <p>A fixed-site terrain demonstration built through the S³ site pipeline over Tucson’s Santa Catalina foothills (874 m of canyon and mountain relief). Compare generic synthetic S-band, X-band coastal and X-band AESA coverage, rain attenuation, diffraction shadows behind canyon ridges and live bearing elevation profiles over public USGS 3DEP terrain.</p>
+            <p class="meta">10 m USGS 3DEP analysis DEM (20 m globe mesh; unconverted NAVD88 orthometric heights). Spot-checked against six NOAA/NGS control marks: 0.355 m RMSE across five modern GPS-observed marks and 3.506 m RMSE across all six marks including one historical VERTCON3/rock-outcrop mark; point-specific spot checks do not validate grid-wide terrain accuracy or radar performance. Includes OpenStreetMap (ODbL 1.0) buildings and roads (<a href="demos/s3/coverage/sabino-canyon/osm-derivative.geojson" download>download ODbL GeoJSON</a> · <a href="demos/s3/coverage/sabino-canyon/terrain-audit.json">terrain audit receipt</a>).</p>
+            <a class="button" href="demos/s3/coverage/sabino-canyon/index.html">Open Sabino Canyon in 3D</a>
+            <a class="button secondary" href="s3-coverage-guide.html">Read the model guide</a>
+          </article>
+          <article class="card demo-card">
+            <span class="badge recorded">Precomputed Python sweeps</span>
+            <h3>RF Comms &amp; SATCOM Channel Explorer</h3>
+            <p>Explore civilian LEO, MEO and GEO pass kinematics and Doppler S-curves, ITU-R P.618/P.676/P.840 slant-path attenuation and link margins, ITU-R S.580/S.465 GSO adjacent-satellite coordination and Saleh TWTA operating-point backoff, plus 3GPP TR 38.901 propagation and TDL-A–E frequency-selective fading.</p>
+            <p class="meta">Precomputed browser explorer exported directly from the S³ Workbench’s Python SATCOM and 3GPP TR 38.901 engines with generic, synthetic civilian parameters (not live Python execution). Verifiable 40-char source commit and full SHA-256 payload digest in <a href="demos/s3/comms-satcom/manifest.json">manifest.json</a>.</p>
+            <a class="button" href="demos/s3/comms-satcom/index.html">Open Comms &amp; SATCOM explorer</a>
+            <a class="button secondary" href="s3-comms-satcom-guide.html">Read the model guide</a>
           </article>
         </div>
       </div>
