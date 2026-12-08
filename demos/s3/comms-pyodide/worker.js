@@ -22,11 +22,30 @@ import numpy as np
 
 from eccm_sandbox.comms.tr38901_web_reference import reference_sweep
 
-def _r(val, ndigits=3):
-    v = float(val)
+def _parse_float(raw, name, diagnostics):
+    if raw is None or isinstance(raw, bool):
+        diagnostics.append(f"{name} must be a finite number; got {raw!r}")
+        return None
+    try:
+        v = float(raw)
+    except (TypeError, ValueError):
+        diagnostics.append(f"{name} must be a finite number; got {raw!r}")
+        return None
     if not math.isfinite(v):
-        raise ValueError(f"Non-finite value: {v!r}")
-    return round(v, ndigits)
+        diagnostics.append(f"{name} must be finite; got {raw!r}")
+        return None
+    return v
+
+def _parse_int(raw, name, diagnostics):
+    if raw is None or isinstance(raw, bool):
+        diagnostics.append(f"{name} must be an integer; got {raw!r}")
+        return None
+    try:
+        v = int(raw)
+    except (TypeError, ValueError):
+        diagnostics.append(f"{name} must be an integer; got {raw!r}")
+        return None
+    return v
 
 def verify_mounted_files(manifest_json):
     manifest = json.loads(manifest_json)
@@ -46,30 +65,30 @@ def verify_mounted_files(manifest_json):
 def run_comms_job(params_json):
     t0 = time.perf_counter()
     p = json.loads(params_json)
+    diagnostics = []
     scen_key = str(p.get("scenario", "UMa"))
-    fc_ghz = float(p.get("fc_ghz", 3.5))
+    fc_ghz = _parse_float(p.get("fc_ghz", 3.5), "fc_ghz", diagnostics)
     o2i_key = str(p.get("o2i", "none"))
     tdl_key = str(p.get("profile", "TDL-C"))
-    ds_ns = float(p.get("delay_spread_ns", 300.0))
-    speed_mps = float(p.get("speed_mps", 15.0))
-    seed = int(p.get("seed", 2026))
+    ds_ns = _parse_float(p.get("delay_spread_ns", 300.0), "delay_spread_ns", diagnostics)
+    speed_mps = _parse_float(p.get("speed_mps", 15.0), "speed_mps", diagnostics)
+    seed = _parse_int(p.get("seed", 2026), "seed", diagnostics)
 
-    diagnostics = []
     if scen_key not in ("RMa", "UMa", "UMi", "InH"):
         diagnostics.append(f"scenario must be one of RMa, UMa, UMi, InH; got {scen_key!r}")
-    if not (0.5 <= fc_ghz <= 100.0):
+    if fc_ghz is not None and not (0.5 <= fc_ghz <= 100.0):
         diagnostics.append(f"fc_ghz must be in [0.5, 100.0]; got {fc_ghz}")
-    if scen_key == "RMa" and fc_ghz > 30.0:
+    if scen_key == "RMa" and fc_ghz is not None and fc_ghz > 30.0:
         diagnostics.append(f"3GPP TR 38.901 RMa is defined up to 30 GHz; got {fc_ghz} GHz")
     if o2i_key not in ("none", "low_loss", "high_loss"):
         diagnostics.append(f"o2i must be none, low_loss or high_loss; got {o2i_key!r}")
     if tdl_key not in ("TDL-A", "TDL-B", "TDL-C", "TDL-D", "TDL-E"):
         diagnostics.append(f"profile must be TDL-A..TDL-E; got {tdl_key!r}")
-    if not (10.0 <= ds_ns <= 1000.0):
+    if ds_ns is not None and not (10.0 <= ds_ns <= 1000.0):
         diagnostics.append(f"delay_spread_ns must be in [10, 1000]; got {ds_ns}")
-    if not (0.5 <= speed_mps <= 120.0):
+    if speed_mps is not None and not (0.5 <= speed_mps <= 120.0):
         diagnostics.append(f"speed_mps must be in [0.5, 120]; got {speed_mps}")
-    if not (0 <= seed <= 10_000_000):
+    if seed is not None and not (0 <= seed <= 10_000_000):
         diagnostics.append(f"seed must be in [0, 10000000]; got {seed}")
     if diagnostics:
         return json.dumps({"status": "failed", "diagnostics": diagnostics, "result": None, "compute_ms": 0.0})
