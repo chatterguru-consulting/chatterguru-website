@@ -77,7 +77,7 @@
       presets: [
         {
           id: "tr38901-tdl",
-          label: "3GPP TR 38.901 & TDL-A–E",
+          label: "3GPP TR 38.901 & TDL (Precomputed L0)",
           src: "demos/s3/comms-satcom/index.html?embed=1#3gpp",
           standalone: "demos/s3/comms-satcom/index.html#3gpp",
           guide: "s3-comms-satcom-guide.html#terrestrial",
@@ -87,7 +87,21 @@
           validity: "RMa/UMa/UMi/InH at 0.7, 3.5 and 28 GHz; TDL-A..E at 30, 100 and 300 ns. Statistical channel models; no live Python on this lane.",
           receiptUrl: "demos/s3/comms-satcom/manifest.json",
           extraLinks: [{ label: "Export manifest (JSON)", href: "demos/s3/comms-satcom/manifest.json" }],
-          example: { model: "comms.tr38901_tdl", params: { scenario: "UMa", fc_ghz: 3.5, profile: "TDL-C", delay_spread_ns: 300, seed: 2026 } }
+          example: { model: "comms.tr38901_tdl", params: { scenario: "UMa", fc_ghz: 3.5, o2i: "none", profile: "TDL-C", delay_spread_ns: 300, speed_mps: 15, seed: 2026 } }
+        },
+        {
+          id: "tr38901-pyodide",
+          label: "Live Browser Python (L1 Pyodide)",
+          src: "demos/s3/comms-pyodide/index.html?embed=1",
+          standalone: "demos/s3/comms-pyodide/index.html",
+          guide: "s3-comms-satcom-guide.html#terrestrial",
+          model: "comms.tr38901_tdl",
+          modelVersion: "civilian_comms (Pyodide 0.27.5)",
+          lane: "Browser Python Web Worker (L1 opt-in)",
+          validity: "Runs the allow-listed civilian TR 38.901 package (the same reference sweep as the job API) live on your device only after explicit opt-in (~12 MB Pyodide + NumPy download; SHA-256 verified).",
+          receiptUrl: "demos/s3/comms-pyodide/pkg/package_manifest.json",
+          extraLinks: [{ label: "Package manifest (JSON)", href: "demos/s3/comms-pyodide/pkg/package_manifest.json" }],
+          example: { model: "comms.tr38901_tdl", params: { scenario: "UMa", fc_ghz: 3.5, o2i: "none", profile: "TDL-C", delay_spread_ns: 300, speed_mps: 15, seed: 2026 } }
         }
       ]
     },
@@ -195,6 +209,14 @@
       rows.push(["Source commit", commit]);
       rows.push(["Clean tree", doc.source_tree_clean === true ? "yes" : "no or not stated"]);
       rows.push(["Payload SHA-256", `${payload}…`]);
+      return rows;
+    }
+    const pkgSha = hexPrefix(doc.package_sha256, 64, 64, 16);
+    if (commit && pkgSha && typeof doc.profile === "string" && SAFE_ID.test(doc.profile)) {
+      rows.push(["Profile", doc.profile]);
+      rows.push(["Source commit", commit]);
+      rows.push(["Clean tree", doc.source_tree_clean === true ? "yes" : "no or not stated"]);
+      rows.push(["Package SHA-256", `${pkgSha}…`]);
       return rows;
     }
     const audit = hexPrefix(doc.audit_digest, 16, 128, 16);
@@ -408,6 +430,18 @@
     const [sId, pId] = raw.split("/");
     if (STUDIOS[sId]) selectStudio(sId, pId || null, false);
     else selectStudio(state.studioId, state.presetId, false);
+  }
+
+  // Lane selector: switch smoothly between L0 precomputed and L1 Pyodide opt-in
+  const laneSelectEl = $("wb-lane-select");
+  if (laneSelectEl) {
+    laneSelectEl.addEventListener("change", () => {
+      if (laneSelectEl.value === "l1_pyodide") {
+        selectStudio("comms", "tr38901-pyodide", true);
+      } else if (state.studioId === "comms" && state.presetId === "tr38901-pyodide") {
+        selectStudio("comms", "tr38901-tdl", true);
+      }
+    });
   }
 
   // Start with the inspector collapsed on narrow screens so the workspace gets the room.
