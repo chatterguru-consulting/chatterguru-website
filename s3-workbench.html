@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S³ Web Workbench | Chatterguru Consulting LLC</title>
+  <meta name="description" content="Unified browser-first S³ Web Workbench organizing Flight Studio, Anywhere Scenario Studio, RF Communications Studio and SATCOM Studio with explicit execution-mode provenance.">
+  <link rel="canonical" href="https://www.chatterguru.com/s3-workbench.html">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0b6d82">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Chatterguru">
+  <link rel="stylesheet" href="assets/site.css?v=2026-11-20">
+  <link rel="stylesheet" href="assets/s3-workbench.css?v=2026-12-08">
+  <script src="assets/site.js?v=2026-11-20" defer></script>
+  <script src="assets/s3-workbench.js?v=2026-12-08" defer></script>
+</head>
+<body class="wb-page">
+  <a class="skip-link" href="#wb-main">Skip to workbench</a>
+
+  <header class="wb-topbar">
+    <a class="wb-brand" href="s3-studio.html">
+      <img src="assets/brochure-image.png" alt="" width="34" height="34">
+      <span>Chatterguru</span>
+    </a>
+    <div class="wb-title-group">
+      <h1>S³ Web Workbench</h1>
+      <span class="wb-mode-pill" title="Active execution lane (L0 static browser / precomputed exports)">
+        <span class="wb-mode-dot" aria-hidden="true"></span>
+        <span>Lane L0 · Static / Precomputed</span>
+      </span>
+    </div>
+    <div class="wb-top-controls">
+      <a class="wb-btn" href="s3-studio.html">Overview</a>
+      <a class="wb-btn" href="s3-engineering-reference.html">Reference</a>
+      <button class="wb-btn" id="wb-toggle-inspector" type="button" aria-expanded="true" aria-controls="wb-inspector">
+        Inspector &amp; Lanes
+      </button>
+    </div>
+  </header>
+
+  <nav class="wb-studio-nav" role="tablist" aria-label="S³ Web Workbench studios in priority order">
+    <button class="wb-studio-tab" role="tab" id="st-flight" data-studio="flight" aria-selected="false" aria-controls="wb-main" tabindex="-1">
+      <span class="wb-order">1</span> Flight Studio
+    </button>
+    <button class="wb-studio-tab" role="tab" id="st-anywhere" data-studio="anywhere" aria-selected="true" aria-controls="wb-main" tabindex="0">
+      <span class="wb-order">2</span> Anywhere Scenario Studio
+    </button>
+    <button class="wb-studio-tab" role="tab" id="st-comms" data-studio="comms" aria-selected="false" aria-controls="wb-main" tabindex="-1">
+      <span class="wb-order">3</span> RF Communications Studio
+    </button>
+    <button class="wb-studio-tab" role="tab" id="st-satcom" data-studio="satcom" aria-selected="false" aria-controls="wb-main" tabindex="-1">
+      <span class="wb-order">4</span> SATCOM Studio
+    </button>
+  </nav>
+
+  <div class="wb-subbar">
+    <div class="wb-presets" id="wb-presets" aria-label="Workspace presets"></div>
+    <div class="wb-sub-actions">
+      <a id="wb-open-guide" href="s3-coverage-guide.html">Model guide</a>
+      <span aria-hidden="true">·</span>
+      <a id="wb-open-standalone" href="demos/s3/coverage/sabino-canyon/index.html" target="_blank" rel="noopener noreferrer">Open full screen ↗</a>
+    </div>
+  </div>
+
+  <main class="wb-body" id="wb-body">
+    <section class="wb-stage" id="wb-main" aria-label="Active S³ workspace">
+      <div class="wb-stage-meta">
+        <strong id="wb-stage-title">Anywhere Scenario Studio · Sabino Canyon 3D Coverage</strong>
+        <span id="wb-stage-summary">Fixed-site USGS 3DEP terrain, 3D coverage, four-face AESA scenes and recorded radar replay with verifiable site/audit receipts.</span>
+      </div>
+      <div class="wb-offline-banner" id="wb-offline-banner" role="status" hidden>
+        You appear to be offline. Precomputed static workspaces work offline once cached, while external USGS basemap tiles and remote compute lanes are unavailable.
+      </div>
+      <div class="wb-frame-wrap">
+        <iframe
+          id="wb-frame"
+          class="wb-frame"
+          title="Active S³ Web Workbench studio view"
+          src="demos/s3/coverage/sabino-canyon/index.html"
+        ></iframe>
+      </div>
+    </section>
+
+    <aside class="wb-inspector" id="wb-inspector" aria-label="Execution lane, provenance and job contract inspector">
+      <section class="wb-card">
+        <h2>Execution Mode</h2>
+        <label for="wb-lane-select" class="wb-note">Reachable lanes for this browser context (unreachable remote lanes are hidden, never auto-fallback):</label>
+        <select id="wb-lane-select" class="wb-select">
+          <option value="l0_static" selected>L0 · Static / Precomputed (Active · $0 · Offline-safe)</option>
+        </select>
+        <ul class="wb-lane-list" aria-label="S³ Web delivery roadmap lanes">
+          <li>
+            <strong>L0 · GitHub Pages (Active)</strong>
+            <span>Client-side CesiumJS 3D, Flight preview and precomputed Python sweeps. Zero server calls; no visitor data leaves your browser.</span>
+          </li>
+          <li>
+            <strong>L1 · Browser Python / Pyodide (Planned WEB-02)</strong>
+            <span>Opt-in Web Worker running allow-listed civilian 3GPP COMMS modules on your device after explicit consent.</span>
+          </li>
+          <li>
+            <strong>L2 · Hosted Streamlit Lab (Learning Lane WEB-08)</strong>
+            <span>Separate public civilian SATCOM &amp; COMMS live Python learning lane backed by the allow-listed public package.</span>
+          </li>
+          <li>
+            <strong>L3/L4 · Bounded Job API (Private Tailnet WEB-04 / Cloud WEB-06)</strong>
+            <span>Preset-only server jobs using <code>s3-job-v1</code>; hidden from public visitors unless explicitly authorized and connected.</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="wb-card">
+        <h2>Result Provenance</h2>
+        <dl class="wb-kv">
+          <dt>Model</dt><dd><code id="pv-model">scenario.radar_coverage_cesium</code></dd>
+          <dt>Version</dt><dd><code id="pv-version">studio-site-v2</code></dd>
+          <dt>Lane</dt><dd id="pv-lane">Precomputed Export (L0 Static)</dd>
+          <dt>Receipt</dt><dd id="pv-receipt">Loading receipt…</dd>
+          <dt>Validity</dt><dd id="pv-validity"></dd>
+        </dl>
+        <div class="wb-receipt-links" id="pv-links"></div>
+      </section>
+
+      <section class="wb-card">
+        <h2>Job Contract (<code>s3-job-v1</code>)</h2>
+        <p class="wb-note">Canonical request shape shared across future L1/L2/L3/L4 lanes (preset names only; no paths, URLs or live downloads).</p>
+        <pre class="wb-json" id="wb-job-json"></pre>
+        <div class="wb-receipt-links">
+          <button class="wb-btn" id="wb-copy-job" type="button">Copy s3-job-v1 JSON</button>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="wb-footer">
+    <span>Chatterguru Consulting LLC · S³ Web Workbench (WEB-01 Shell) · Unclassified synthetic educational models only</span>
+    <nav aria-label="Workbench footer">
+      <a href="s3-studio.html">S³ Studio Overview</a> ·
+      <a href="s3-mbse.html">MBSE</a> ·
+      <a href="s3-coverage-guide.html">Coverage Guide</a> ·
+      <a href="s3-comms-satcom-guide.html">Comms &amp; SATCOM Guide</a> ·
+      <a href="contact.html">Contact</a>
+    </nav>
+  </footer>
+</body>
+</html>

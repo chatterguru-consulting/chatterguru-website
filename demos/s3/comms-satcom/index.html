@@ -224,6 +224,8 @@ main {
   font-variant-numeric: tabular-nums;
   word-break: break-word;
 }
+body.embed-mode header.topbar { display: none; }
+body.embed-mode main { padding-top: 10px; }
 footer.prov {
   margin-top: 18px;
   padding: 12px 14px;
@@ -506,10 +508,15 @@ footer.prov code { color: var(--text); font-size: 11.5px; word-break: break-all;
     `<span><strong>Verifiable provenance:</strong> Computed by <code>${prov.modules.join(", ")}</code> from clean commit <code>${prov.source_commit}</code> (full payload SHA-256 <code>${prov.payload_sha256}</code>, <a href="manifest.json">reproducible manifest</a>).</span>` +
     `<span>${prov.classification}. Not representative of any fielded military or commercial system.</span>`;
 
-  // Tab switching
+  // Tab switching + hash routing + compact ?embed=1 mode
+  if (new URLSearchParams(window.location.search).get("embed") === "1") {
+    document.body.classList.add("embed-mode");
+  }
   const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
   const tabPanels = Array.from(document.querySelectorAll(".tab-panel"));
-  function activateTab(id) {
+  const validTabIds = new Set(tabBtns.map((b) => b.id));
+  function activateTab(id, syncHash) {
+    if (!validTabIds.has(id)) return;
     tabBtns.forEach((b) => {
       const active = b.id === id;
       b.setAttribute("aria-selected", active ? "true" : "false");
@@ -517,9 +524,17 @@ footer.prov code { color: var(--text); font-size: 11.5px; word-break: break-all;
     tabPanels.forEach((p) => {
       p.hidden = p.getAttribute("aria-labelledby") !== id;
     });
+    if (syncHash && window.location.hash !== "#" + id) {
+      history.replaceState(null, "", "#" + id);
+    }
     renderActive();
   }
-  tabBtns.forEach((b) => b.addEventListener("click", () => activateTab(b.id)));
+  function applyHashTab() {
+    const h = (window.location.hash || "").replace(/^#/, "");
+    if (validTabIds.has(h)) activateTab(h, false);
+  }
+  tabBtns.forEach((b) => b.addEventListener("click", () => activateTab(b.id, true)));
+  window.addEventListener("hashchange", applyHashTab);
 
   // Reusable responsive 2D line chart with hover cursor
   const chartStates = new WeakMap();
@@ -998,6 +1013,7 @@ footer.prov code { color: var(--text); font-size: 11.5px; word-break: break-all;
 
   document.querySelectorAll("select").forEach((el) => el.addEventListener("change", renderActive));
   window.addEventListener("resize", renderActive);
+  applyHashTab();
   renderActive();
 })();
 </script>
