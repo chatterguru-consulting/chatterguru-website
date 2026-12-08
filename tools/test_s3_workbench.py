@@ -44,11 +44,12 @@ class S3WorkbenchShellTest(unittest.TestCase):
         self.assertIn('id="wb-lane-select"', html)
         self.assertIn('id="wb-job-json"', html)
 
-        # No unreachable private/remote lanes exposed as active options
+        # Only reachable public lanes (L0 static + L1 Pyodide opt-in) appear in active selector
         lane_block = re.search(r'<select id="wb-lane-select".*?</select>', html, re.S)
         self.assertIsNotNone(lane_block)
         opts = re.findall(r"<option[^>]*>", lane_block.group(0))
-        self.assertEqual(len(opts), 1, "Only reachable L0 lane should appear in active selector")
+        self.assertEqual(len(opts), 2, "Only reachable L0 and opt-in L1 lanes should appear in active selector")
+        self.assertIn('id="wb-workstation-connect"', html)
 
     def test_workbench_js_syntax_and_preset_targets_exist(self):
         node = shutil.which("node")
@@ -82,6 +83,46 @@ class S3WorkbenchShellTest(unittest.TestCase):
         # s3-studio.html links to s3-workbench.html
         studio_html = (SITE / "s3-studio.html").read_text(encoding="utf-8")
         self.assertIn('href="s3-workbench.html"', studio_html)
+
+    def test_web02_pyodide_comms_lab_integrity_and_opt_in_safety(self):
+        import hashlib
+        import json
+
+        py_dir = SITE / "demos/s3/comms-pyodide"
+        index = py_dir / "index.html"
+        worker = py_dir / "worker.js"
+        manifest_path = py_dir / "pkg/package_manifest.json"
+        for p in (index, worker, manifest_path):
+            self.assertTrue(p.is_file(), f"Missing WEB-02 file: {p}")
+            txt = p.read_text(encoding="utf-8")
+            self.assertEqual(PRIVATE_TEXT.findall(txt), [], f"Private text leaked in {p.name}")
+            self.assertEqual(HOUSE_LABEL.findall(txt), [], f"House label leaked in {p.name}")
+
+        # Zero external URLs in index.html (Pyodide CDN URL lives ONLY inside opt-in worker.js)
+        html = index.read_text(encoding="utf-8")
+        self.assertEqual(URL_RE.findall(html), [], "WEB-02 index.html must make zero external URL references")
+        self.assertIsNone(re.search(r"serviceWorker\s*\.\s*register\s*\(", html))
+
+        # worker.js passes node --check and uses pinned jsDelivr Pyodide URL only
+        node = shutil.which("node")
+        self.assertIsNotNone(node)
+        proc = subprocess.run([node, "--check", str(worker)], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, f"worker.js syntax error: {proc.stderr}")
+        worker_txt = worker.read_text(encoding="utf-8")
+        self.assertIn("https://cdn.jsdelivr.net/pyodide/v0.27.5/full/", worker_txt)
+        self.assertIn("verify_mounted_files", worker_txt)
+
+        # Verify every packaged Python file matches package_manifest.json SHA-256
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        self.assertEqual(manifest["profile"], "civilian_comms")
+        self.assertTrue(manifest["source_tree_clean"])
+        self.assertEqual(len(manifest["source_commit"]), 40)
+        for rel, exp_sha in manifest["file_sha256"].items():
+            if not rel.startswith("src/"):
+                continue
+            actual_file = py_dir / "pkg" / rel[4:]
+            self.assertTrue(actual_file.is_file(), f"Missing packaged Python file: {actual_file}")
+            self.assertEqual(hashlib.sha256(actual_file.read_bytes()).hexdigest(), exp_sha)
 
 
 if __name__ == "__main__":

@@ -63,7 +63,7 @@
       presets: [
         {
           id: "tr38901-tdl",
-          label: "3GPP TR 38.901 & TDL-A–E",
+          label: "3GPP TR 38.901 & TDL (Precomputed L0)",
           src: "demos/s3/comms-satcom/index.html?embed=1#3gpp",
           standalone: "demos/s3/comms-satcom/index.html#3gpp",
           guide: "s3-comms-satcom-guide.html#terrestrial",
@@ -73,7 +73,21 @@
           validity: "RMa/UMa/UMi/InH at 0.7, 3.5 and 28 GHz; TDL-A..E at 30, 100 and 300 ns. Statistical channel models; no live Python on this lane.",
           receiptUrl: "demos/s3/comms-satcom/manifest.json",
           extraLinks: [{ label: "Export manifest (JSON)", href: "demos/s3/comms-satcom/manifest.json" }],
-          example: { model: "comms.tr38901_tdl", params: { scenario: "UMa", fc_ghz: 3.5, profile: "TDL-C", delay_spread_ns: 300, seed: 2026 } }
+          example: { model: "comms.tr38901_tdl", params: { scenario: "UMa", fc_ghz: 3.5, o2i: "none", profile: "TDL-C", delay_spread_ns: 300, speed_mps: 15, seed: 2026 } }
+        },
+        {
+          id: "tr38901-pyodide",
+          label: "Live Browser Python (L1 Pyodide)",
+          src: "demos/s3/comms-pyodide/index.html?embed=1",
+          standalone: "demos/s3/comms-pyodide/index.html",
+          guide: "s3-comms-satcom-guide.html#terrestrial",
+          model: "comms.tr38901_tdl",
+          modelVersion: "civilian_comms (Pyodide 0.27.5)",
+          lane: "Browser Python Web Worker (L1 opt-in)",
+          validity: "Runs allow-listed tr38901_large_scale.py & tr38901_tdl.py live on your device only after explicit opt-in (~12 MB Pyodide + NumPy download; SHA-256 verified).",
+          receiptUrl: "demos/s3/comms-pyodide/pkg/package_manifest.json",
+          extraLinks: [{ label: "Package manifest (JSON)", href: "demos/s3/comms-pyodide/pkg/package_manifest.json" }],
+          example: { model: "comms.tr38901_tdl", params: { scenario: "UMa", fc_ghz: 3.5, o2i: "none", profile: "TDL-C", delay_spread_ns: 300, speed_mps: 15, seed: 2026 } }
         }
       ]
     },
@@ -181,6 +195,14 @@
       rows.push(["Source commit", commit]);
       rows.push(["Clean tree", doc.source_tree_clean === true ? "yes" : "no or not stated"]);
       rows.push(["Payload SHA-256", `${payload}…`]);
+      return rows;
+    }
+    const pkgSha = hexPrefix(doc.package_sha256, 64, 64, 16);
+    if (commit && pkgSha && typeof doc.profile === "string" && SAFE_ID.test(doc.profile)) {
+      rows.push(["Profile", doc.profile]);
+      rows.push(["Source commit", commit]);
+      rows.push(["Clean tree", doc.source_tree_clean === true ? "yes" : "no or not stated"]);
+      rows.push(["Package SHA-256", `${pkgSha}…`]);
       return rows;
     }
     const audit = hexPrefix(doc.audit_digest, 16, 128, 16);
@@ -396,12 +418,124 @@
     else selectStudio(state.studioId, state.presetId, false);
   }
 
+  // Lane selector: switch smoothly between L0 precomputed and L1 Pyodide opt-in
+  const laneSelectEl = $("wb-lane-select");
+  if (laneSelectEl) {
+    laneSelectEl.addEventListener("change", () => {
+      if (laneSelectEl.value === "l1_pyodide") {
+        selectStudio("comms", "tr38901-pyodide", true);
+      } else if (state.studioId === "comms" && state.presetId === "tr38901-pyodide") {
+        selectStudio("comms", "tr38901-tdl", true);
+      }
+    });
+  }
+
+  // Explicit opt-in connector for Private Workstation API (WEB-04 / Tailscale Serve or loopback --local-dev)
+  function validatePrivateEndpoint(raw) {
+    let parsed;
+    try {
+      parsed = new URL(String(raw || "").trim());
+    } catch {
+      return { ok: false, error: "Enter a valid URL (https://<host>.<tailnet>.ts.net/s3-jobs or http://127.0.0.1:8790)." };
+    }
+    const host = parsed.hostname.toLowerCase();
+    const isLoopback = host === "127.0.0.1" || host === "localhost" || host === "::1";
+    const isTailnet = parsed.protocol === "https:" && host.endsWith(".ts.net");
+    if (!isLoopback && !isTailnet) {
+      return { ok: false, error: "Refused: private connector accepts only https://*.ts.net or loopback http://127.0.0.1 / localhost." };
+    }
+    return { ok: true, base: parsed.origin + parsed.pathname.replace(/\/+$/, "") };
+  }
+
+  const wsUrlInput = $("wb-ws-url");
+  const wsConnectBtn = $("wb-ws-connect");
+  const wsRunBtn = $("wb-ws-run");
+  const wsStatusEl = $("wb-ws-status");
+  const wsResultLinkEl = $("wb-ws-result-link");
+  let connectedWsBase = null;
+
+  if (wsConnectBtn && wsUrlInput && wsStatusEl) {
+    wsConnectBtn.addEventListener("click", async () => {
+      const check = validatePrivateEndpoint(wsUrlInput.value);
+      if (!check.ok) {
+        wsStatusEl.textContent = check.error;
+        connectedWsBase = null;
+        if (wsRunBtn) wsRunBtn.disabled = true;
+        return;
+      }
+      wsStatusEl.textContent = "Checking private /api/v1/models (explicit opt-in)…";
+      try {
+        const resp = await fetch(`${check.base}/api/v1/models`, { credentials: "include" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const info = await resp.json();
+        const models = Object.keys(info.models || {});
+        const sites = Object.keys(info.sites || {});
+        connectedWsBase = check.base;
+        wsStatusEl.textContent = `Connected (${models.length} models: ${models.join(", ")}; ${sites.length} preset sites).`;
+        if (wsRunBtn) wsRunBtn.disabled = false;
+      } catch (err) {
+        connectedWsBase = null;
+        if (wsRunBtn) wsRunBtn.disabled = true;
+        wsStatusEl.textContent = `Could not reach private Workstation API (${err.message}). No automatic fallback occurred.`;
+      }
+    });
+  }
+
+  if (wsRunBtn && wsStatusEl) {
+    wsRunBtn.addEventListener("click", async () => {
+      if (!connectedWsBase) return;
+      let reqObj;
+      try {
+        reqObj = JSON.parse(jobJsonEl.textContent || "{}");
+      } catch {
+        wsStatusEl.textContent = "Invalid s3-job-v1 JSON payload.";
+        return;
+      }
+      wsStatusEl.textContent = `Submitting ${reqObj.model} job…`;
+      if (wsResultLinkEl) wsResultLinkEl.hidden = true;
+      try {
+        const resp = await fetch(`${connectedWsBase}/api/v1/jobs`, {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json", "X-S3-Job": "1" },
+          body: JSON.stringify(reqObj),
+        });
+        const env = await resp.json();
+        if (!resp.ok) {
+          wsStatusEl.textContent = `Rejected (HTTP ${resp.status}): ${(env.diagnostics || [env.error || "failed"]).join("; ")}`;
+          return;
+        }
+        let cur = env;
+        const jobId = String(cur.job_id || "");
+        for (let tries = 0; tries < 90 && (cur.status === "queued" || cur.status === "running"); tries++) {
+          wsStatusEl.textContent = `Job ${jobId.slice(0, 8)}… status: ${cur.status}`;
+          await new Promise((r) => setTimeout(r, 1000));
+          const poll = await fetch(`${connectedWsBase}/api/v1/jobs/${jobId}`, { credentials: "include" });
+          if (!poll.ok) break;
+          cur = await poll.json();
+        }
+        wsStatusEl.textContent = `Job ${jobId.slice(0, 8)}… ${cur.status} (cached=${Boolean(cur.cached)}, elapsed=${cur.elapsed_s ?? "?"} s).`;
+        if (cur.status === "completed" && wsResultLinkEl && jobId) {
+          wsResultLinkEl.href = `${connectedWsBase}/api/v1/jobs/${jobId}/page`;
+          wsResultLinkEl.hidden = false;
+        }
+      } catch (err) {
+        wsStatusEl.textContent = `Job submission error (${err.message}).`;
+      }
+    });
+  }
+
   // Start with the inspector collapsed on narrow screens so the workspace gets the room.
   if (window.innerWidth <= 980) setInspector(false);
 
   window.addEventListener("hashchange", applyHash);
   applyHash();
 
-  // Test hook (no behaviour change): lets the browser check exercise the receipt parser directly.
-  window.S3Workbench = Object.freeze({ summarizeReceipt, studios: ORDER.slice(), clearReceiptCache: () => receiptCache.clear() });
+  // Test hook (no behaviour change): lets the browser check exercise the receipt parser and endpoint guard directly.
+  window.S3Workbench = Object.freeze({
+    summarizeReceipt,
+    validatePrivateEndpoint,
+    studios: ORDER.slice(),
+    clearReceiptCache: () => receiptCache.clear(),
+  });
 })();

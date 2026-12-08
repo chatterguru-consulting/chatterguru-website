@@ -12,9 +12,9 @@
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="Chatterguru">
   <link rel="stylesheet" href="assets/site.css?v=2026-11-20">
-  <link rel="stylesheet" href="assets/s3-workbench.css?v=2026-12-08b">
+  <link rel="stylesheet" href="assets/s3-workbench.css?v=2026-12-08c">
   <script src="assets/site.js?v=2026-11-20" defer></script>
-  <script src="assets/s3-workbench.js?v=2026-12-08b" defer></script>
+  <script src="assets/s3-workbench.js?v=2026-12-08c" defer></script>
 </head>
 <body class="wb-page">
   <a class="skip-link" href="#wb-main">Skip to workbench</a>
@@ -93,6 +93,7 @@
         <label for="wb-lane-select" class="wb-note">Lanes available to you here. Lanes you cannot reach are not listed, and a job is never moved to another lane automatically.</label>
         <select id="wb-lane-select" class="wb-select">
           <option value="l0_static" selected>L0 · Static / Precomputed (active)</option>
+          <option value="l1_pyodide">L1 · Browser Python / Pyodide (opt-in · 3GPP COMMS)</option>
         </select>
         <ul class="wb-lane-list" aria-label="S³ Web delivery roadmap lanes">
           <li>
@@ -100,8 +101,8 @@
             <span>Static pages from this site: the flight preview and precomputed Python sweeps. Nothing you change on these pages is sent anywhere.</span>
           </li>
           <li>
-            <strong>L1 · Browser Python / Pyodide (Planned WEB-02)</strong>
-            <span>Planned: the released civilian COMMS package running in a Web Worker on your device, only when you start it.</span>
+            <strong>L1 · Browser Python / Pyodide (Available · WEB-02)</strong>
+            <span>Allow-listed civilian COMMS package running in a Web Worker on your device, only after you click Enable (~12 MB Pyodide download; SHA-256 verified).</span>
           </li>
           <li>
             <strong>L2 · Streamlit Lab (WEB-08, not deployed)</strong>
@@ -109,9 +110,21 @@
           </li>
           <li>
             <strong>L3 private workstation (WEB-04) · L4 cloud (WEB-06, planned)</strong>
-            <span>Preset-only server jobs using <code>s3-job-v1</code>. L3 is private to the owner and is never offered to visitors.</span>
+            <span>Preset-only server jobs using <code>s3-job-v1</code>. L3 is private to the owner&rsquo;s tailnet and never auto-probed.</span>
           </li>
         </ul>
+        <details id="wb-workstation-connect" class="wb-ws-details">
+          <summary>Connect Private Workstation API (L3 · Tailnet Only)</summary>
+          <p class="wb-note">Owner-only opt-in for Tailscale Serve (<code>*.ts.net/s3-jobs</code> over HTTPS) or local loopback <code>--local-dev</code>. Nothing is sent until you click Connect.</p>
+          <label for="wb-ws-url" class="wb-note">Private endpoint URL:</label>
+          <input id="wb-ws-url" class="wb-select" type="url" placeholder="Enter your Tailscale Serve or loopback URL">
+          <div class="wb-receipt-links">
+            <button class="wb-btn" id="wb-ws-connect" type="button">Connect</button>
+            <button class="wb-btn" id="wb-ws-run" type="button" disabled>Submit Active Job</button>
+            <a id="wb-ws-result-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open Result Page ↗</a>
+          </div>
+          <p class="wb-note" id="wb-ws-status">Disconnected (no requests sent).</p>
+        </details>
       </section>
 
       <section class="wb-card">

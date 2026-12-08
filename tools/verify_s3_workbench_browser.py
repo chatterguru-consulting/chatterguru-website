@@ -109,6 +109,20 @@ def _check_workbench(cdp: _CDPSession, origin: str, label: str, width: int, heig
           out.presetFocus = document.activeElement.dataset.preset;
           out.job = JSON.parse($('wb-job-json').textContent);
           out.laneOptions = $('wb-lane-select').options.length;
+
+          // Switch to opt-in L1 Pyodide COMMS workspace via lane selector (must load package_manifest.json with 0 external CDN fetches)
+          $('wb-lane-select').value = 'l1_pyodide';
+          $('wb-lane-select').dispatchEvent(new Event('change'));
+          await waitFor(() => $('pv-receipt').textContent.includes('Package SHA-256'));
+          out.pyodideSrc = $('wb-frame').getAttribute('src');
+          out.pyodideReceipt = $('pv-receipt').textContent;
+
+          // Private endpoint guard must refuse arbitrary public hosts and accept tailnet / loopback
+          const V = window.S3Workbench.validatePrivateEndpoint;
+          out.wsRejectPublic = !V('https://evil.example.com/s3-jobs').ok;
+          out.wsAcceptTailnet = V('https://box.tailnet.ts.net/s3-jobs/').ok;
+          out.wsAcceptLoopback = V('http://127.0.0.1:8790').ok;
+
           out.scrollWidth = document.documentElement.scrollWidth;
           out.innerWidth = window.innerWidth;
           return out;
@@ -131,11 +145,19 @@ def _check_workbench(cdp: _CDPSession, origin: str, label: str, width: int, heig
     assert res["satcomModel"] == "satcom.orbit_kinematics" and res["satcomPresets"] == 3, f"[{label}] SATCOM tab failed: {res}"
     assert res["presetFocus"] == "satcom-link", res
     assert res["job"]["schema"] == "s3-job-v1" and res["job"]["client"]["mode"] == "browser" and "limits" not in res["job"], res
-    assert res["laneOptions"] == 1, f"[{label}] Expected 1 reachable L0 lane: {res}"
+    assert res["laneOptions"] == 2, f"[{label}] Expected 2 reachable lanes (L0 + opt-in L1): {res}"
+    assert res["pyodideSrc"] == "demos/s3/comms-pyodide/index.html?embed=1", res
+    assert "Package SHA-256" in res["pyodideReceipt"], res
+    assert res["wsRejectPublic"] and res["wsAcceptTailnet"] and res["wsAcceptLoopback"], res
+    # Re-verify zero external requests even after mounting opt-in Pyodide lab (no auto-download before consent!)
+    for u in cdp.requests:
+        if u.startswith(("http://", "https://")) and not u.startswith(origin):
+            host = urlsplit(u).hostname
+            assert host in ALLOWED_SABINO_EXTERNAL, f"[{label}] Disallowed external host after L1 mount: {u}"
     assert res["scrollWidth"] <= res["innerWidth"] + 1, (
         f"[{label}] Horizontal overflow: scrollWidth={res['scrollWidth']} > innerWidth={res['innerWidth']}"
     )
-    print(f"PASS s3-workbench ({label} {width}x{height}): 4/4 studios, receipts as text, stale-fetch guard, hostile receipts refused, keyboard focus, overflow=0")
+    print(f"PASS s3-workbench ({label} {width}x{height}): 4/4 studios, L1 opt-in zero-preload, WS guard, receipts as text, keyboard focus, overflow=0")
 
 
 def main() -> int:
