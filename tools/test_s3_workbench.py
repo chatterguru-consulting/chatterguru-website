@@ -49,7 +49,9 @@ class S3WorkbenchShellTest(unittest.TestCase):
         self.assertIsNotNone(lane_block)
         opts = re.findall(r"<option[^>]*>", lane_block.group(0))
         self.assertEqual(len(opts), 2, "Only reachable L0 and opt-in L1 lanes should appear in active selector")
-        self.assertIn('id="wb-workstation-connect"', html)
+        # The private L3 job API is never offered to visitors (WEB-04: loopback/tailnet only, no CORS).
+        self.assertNotIn('wb-workstation-connect', html)
+        self.assertNotIn('ts.net', html)
 
     def test_workbench_js_syntax_and_preset_targets_exist(self):
         node = shutil.which("node")

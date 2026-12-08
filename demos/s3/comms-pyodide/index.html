@@ -147,7 +147,7 @@ footer.prov code { color: var(--text); word-break: break-all; }
 <header class="topbar">
   <a href="../../../s3-workbench.html#comms/tr38901-pyodide">← S³ Web Workbench</a>
   <h1>3GPP TR 38.901 &amp; TDL Live Browser Python Lab (Lane L1)</h1>
-  <a href="../comms-satcom/index.html#tab-3gpp">Precomputed L0 fallback</a>
+  <a href="../comms-satcom/index.html#3gpp">Precomputed L0 fallback</a>
 </header>
 
 <main>
@@ -157,16 +157,16 @@ footer.prov code { color: var(--text); word-break: break-all; }
       Nothing external is downloaded until you click <strong>Enable Live Browser Python</strong> below.
       Enabling downloads the pinned Pyodide v0.27.5 WebAssembly runtime + NumPy (~12 MB from jsDelivr CDN)
       into a background Web Worker on your device and runs the exact allow-listed civilian Python modules
-      (<code>tr38901_large_scale.py</code> &amp; <code>tr38901_tdl.py</code>, SHA-256 verified before execution).
+      (<code>tr38901_large_scale.py</code>, <code>tr38901_tdl.py</code> and the shared reference workload <code>tr38901_web_reference.py</code>, SHA-256 verified before execution).
       No visitor inputs leave your browser.
     </p>
     <p>
-      Package: <code>civilian_comms</code> · Source commit: <code>5c2c7df2bd84e5ae25d9b9a0b212828401d47677</code> ·
-      Package SHA-256: <code>c0007bd5099a8513c346e6707efb86aa6659fc888b019e9dbce13ce9ec50ec91</code> · <a href="pkg/package_manifest.json">package_manifest.json</a>
+      Package: <code>civilian_comms</code> · Source commit: <code>818eeb2dea3efd04215c0a7d236d95322bec9e4b</code> ·
+      Package SHA-256: <code>76badf561125565483c8fcd18463b663ec61c1b69e54c821f1ad019ff54cf1d7</code> · <a href="pkg/package_manifest.json">package_manifest.json</a>
     </p>
     <div class="btn-row">
       <button class="btn primary" id="btn-enable" type="button">Enable Live Browser Python (~12 MB opt-in)</button>
-      <a class="btn" href="../comms-satcom/index.html#tab-3gpp" style="display:inline-flex;align-items:center;">Use Zero-Download Precomputed Explorer (L0)</a>
+      <a class="btn" href="../comms-satcom/index.html#3gpp" style="display:inline-flex;align-items:center;">Use Zero-Download Precomputed Explorer (L0)</a>
     </div>
   </section>
 
@@ -248,7 +248,7 @@ footer.prov code { color: var(--text); word-break: break-all; }
 
   <footer class="prov">
     <strong>WEB-02 Lane L1 Provenance:</strong> Runs canonical allow-listed <code>civilian_comms</code> Python modules
-    from commit <code>5c2c7df2bd84e5ae25d9b9a0b212828401d47677</code> (package SHA-256 <code>c0007bd5099a8513c346e6707efb86aa6659fc888b019e9dbce13ce9ec50ec91</code>) inside a non-blocking Web Worker.
+    from commit <code>818eeb2dea3efd04215c0a7d236d95322bec9e4b</code> (package SHA-256 <code>76badf561125565483c8fcd18463b663ec61c1b69e54c821f1ad019ff54cf1d7</code>) inside a non-blocking Web Worker.
     Unclassified civilian synthetic models only.
   </footer>
 </main>

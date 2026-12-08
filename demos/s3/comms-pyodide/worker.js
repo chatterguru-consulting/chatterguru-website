@@ -20,20 +20,7 @@ import math
 import time
 import numpy as np
 
-from eccm_sandbox.comms.tr38901_large_scale import (
-    O2IBuildingModel,
-    Tr38901Scenario,
-    los_probability,
-    o2i_building_loss_db,
-    path_loss_db,
-)
-from eccm_sandbox.comms.tr38901_tdl import (
-    TdlProfile,
-    max_doppler_hz,
-    tdl_frequency_response,
-    tdl_power_delay_profile,
-    tdl_tap_gains,
-)
+from eccm_sandbox.comms.tr38901_web_reference import reference_sweep
 
 def _r(val, ndigits=3):
     v = float(val)
@@ -87,77 +74,15 @@ def run_comms_job(params_json):
     if diagnostics:
         return json.dumps({"status": "failed", "diagnostics": diagnostics, "result": None, "compute_ms": 0.0})
 
-    scen_map = {
-        "RMa": (Tr38901Scenario.RMA, 10.0, 5000.0),
-        "UMa": (Tr38901Scenario.UMA, 10.0, 5000.0),
-        "UMi": (Tr38901Scenario.UMI_STREET_CANYON, 10.0, 2000.0),
-        "InH": (Tr38901Scenario.INH_OFFICE, 2.0, 148.0),
-    }
-    scen_enum, dmin, dmax = scen_map[scen_key]
-    fc_hz = fc_ghz * 1e9
-    dists = np.geomspace(dmin, dmax, 60)
-
-    if o2i_key == "none":
-        o2i_loss, o2i_sf = 0.0, 0.0
-    elif o2i_key == "low_loss":
-        o2i_loss, o2i_sf = o2i_building_loss_db(O2IBuildingModel.LOW_LOSS, fc_hz, 10.0)
-    else:
-        o2i_loss, o2i_sf = o2i_building_loss_db(O2IBuildingModel.HIGH_LOSS, fc_hz, 10.0)
-
-    pl_los, pl_nlos, p_los = [], [], []
-    bp_m = None
-    sf_los, sf_nlos = 0.0, 0.0
-    for d in dists:
-        rl = path_loss_db(scen_enum, fc_hz, float(d), los=True)
-        rn = path_loss_db(scen_enum, fc_hz, float(d), los=False)
-        pl_los.append(_r(rl.path_loss_db + o2i_loss, 2))
-        pl_nlos.append(_r(rn.path_loss_db + o2i_loss, 2))
-        p_los.append(_r(los_probability(scen_enum, float(d)), 4))
-        bp_m = _r(rl.breakpoint_distance_m, 1) if (rl.breakpoint_distance_m is not None and math.isfinite(rl.breakpoint_distance_m)) else None
-        sf_los = _r(rl.shadow_fading_std_db, 2)
-        sf_nlos = _r(rn.shadow_fading_std_db, 2)
-
-    pdp = tdl_power_delay_profile(TdlProfile(tdl_key), ds_ns * 1e-9)
-    rng = np.random.default_rng(seed)
-    fd_hz = max_doppler_hz(speed_mps, fc_hz)
-    gains = tdl_tap_gains(rng, pdp, fd_hz, np.array([0.0]), n_realizations=3)
-    freqs_mhz = np.linspace(-20.0, 20.0, 161)
-    h_mat = np.reshape(tdl_frequency_response(pdp, gains, freqs_mhz * 1e6), (3, len(freqs_mhz)))
-    h_db = [[_r(20.0 * math.log10(max(abs(v), 1e-6)), 2) for v in h_mat[i]] for i in range(3)]
-    is_rician = any(float(k) > 0.0 for k in pdp.k_factors)
-    k_factor_db = (
-        _r(pdp.model_k_factor_db, 2)
-        if is_rician and pdp.model_k_factor_db is not None and math.isfinite(pdp.model_k_factor_db)
-        else None
-    )
+    # The one WEB-09 reference workload: the same function the job API and Streamlit lab run.
+    result = reference_sweep(scen_key, fc_ghz, o2i_key, tdl_key, ds_ns, speed_mps, seed)
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     return json.dumps({
         "status": "completed",
         "diagnostics": [],
         "compute_ms": elapsed_ms,
-        "result": {
-            "d2d_m": [_r(float(d), 2) for d in dists],
-            "pl_los_db": pl_los,
-            "pl_nlos_db": pl_nlos,
-            "p_los": p_los,
-            "breakpoint_m": bp_m,
-            "o2i_loss_db": _r(o2i_loss, 2),
-            "o2i_sf_db": _r(o2i_sf, 2),
-            "sf_los_db": sf_los,
-            "sf_nlos_db": sf_nlos,
-            "tdl": {
-                "profile": tdl_key,
-                "n_taps": int(pdp.n_taps),
-                "fading_type": "rician_los" if is_rician else "rayleigh_nlos",
-                "k_factor_db": k_factor_db,
-                "rms_ds_ns": _r(pdp.rms_delay_spread_s * 1e9, 2),
-                "mean_delay_ns": _r(pdp.mean_delay_s * 1e9, 2),
-                "max_doppler_hz": _r(fd_hz, 2),
-                "freq_mhz": [_r(float(f), 2) for f in freqs_mhz],
-                "h_mag_db": h_db,
-            },
-        },
+        "result": result,
     }, allow_nan=False)
 `;
 

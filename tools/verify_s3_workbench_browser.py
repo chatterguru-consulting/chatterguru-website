@@ -117,12 +117,6 @@ def _check_workbench(cdp: _CDPSession, origin: str, label: str, width: int, heig
           out.pyodideSrc = $('wb-frame').getAttribute('src');
           out.pyodideReceipt = $('pv-receipt').textContent;
 
-          // Private endpoint guard must refuse arbitrary public hosts and accept tailnet / loopback
-          const V = window.S3Workbench.validatePrivateEndpoint;
-          out.wsRejectPublic = !V('https://evil.example.com/s3-jobs').ok;
-          out.wsAcceptTailnet = V('https://box.tailnet.ts.net/s3-jobs/').ok;
-          out.wsAcceptLoopback = V('http://127.0.0.1:8790').ok;
-
           out.scrollWidth = document.documentElement.scrollWidth;
           out.innerWidth = window.innerWidth;
           return out;
@@ -148,7 +142,6 @@ def _check_workbench(cdp: _CDPSession, origin: str, label: str, width: int, heig
     assert res["laneOptions"] == 2, f"[{label}] Expected 2 reachable lanes (L0 + opt-in L1): {res}"
     assert res["pyodideSrc"] == "demos/s3/comms-pyodide/index.html?embed=1", res
     assert "Package SHA-256" in res["pyodideReceipt"], res
-    assert res["wsRejectPublic"] and res["wsAcceptTailnet"] and res["wsAcceptLoopback"], res
     # Re-verify zero external requests even after mounting opt-in Pyodide lab (no auto-download before consent!)
     for u in cdp.requests:
         if u.startswith(("http://", "https://")) and not u.startswith(origin):
@@ -157,7 +150,7 @@ def _check_workbench(cdp: _CDPSession, origin: str, label: str, width: int, heig
     assert res["scrollWidth"] <= res["innerWidth"] + 1, (
         f"[{label}] Horizontal overflow: scrollWidth={res['scrollWidth']} > innerWidth={res['innerWidth']}"
     )
-    print(f"PASS s3-workbench ({label} {width}x{height}): 4/4 studios, L1 opt-in zero-preload, WS guard, receipts as text, keyboard focus, overflow=0")
+    print(f"PASS s3-workbench ({label} {width}x{height}): 4/4 studios, L1 opt-in zero-preload, receipts as text, keyboard focus, overflow=0")
 
 
 def main() -> int:

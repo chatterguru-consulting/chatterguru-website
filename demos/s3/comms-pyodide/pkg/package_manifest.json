@@ -3,7 +3,7 @@
   "profile": "civilian_comms",
   "description": "Civilian 3GPP TR 38.901 propagation & TDL fading (L1 Pyodide / browser lane)",
   "source_repo": "chatterguru-radar-eccm-sandbox",
-  "source_commit": "5c2c7df2bd84e5ae25d9b9a0b212828401d47677",
+  "source_commit": "818eeb2dea3efd04215c0a7d236d95322bec9e4b",
   "source_tree_clean": true,
   "release_status": "candidate-awaiting-owner-release",
   "release_checks": {
@@ -17,7 +17,8 @@
   },
   "modules": [
     "eccm_sandbox.comms.tr38901_large_scale",
-    "eccm_sandbox.comms.tr38901_tdl"
+    "eccm_sandbox.comms.tr38901_tdl",
+    "eccm_sandbox.comms.tr38901_web_reference"
   ],
   "third_party_dependencies": {
     "numpy": {
@@ -30,7 +31,8 @@
     "src/eccm_sandbox/comms/__init__.py": "dbd6b1f20cfb63cb1f136aa669f0925aade499cbe288110162e76b4de22b0114",
     "src/eccm_sandbox/comms/tr38901_large_scale.py": "e74845c8bd9a4b60adbbb6f4776cb856af48fbaba430d02a815b6a5fb973f440",
     "src/eccm_sandbox/comms/tr38901_tdl.py": "86b56fd1c59e192ea37b219cd71bbc48ec0fba65f711088ce92f5ac10aa94e2e",
+    "src/eccm_sandbox/comms/tr38901_web_reference.py": "1775155de7113067cdb6bb82d4208c2fc542afcea45f31674915009681414e4e",
     "verify_package.py": "34ed6b194abe1fbc2f22079f0e7206595a8ea69a499b1f0e73458bc8c98ff718"
   },
-  "package_sha256": "c0007bd5099a8513c346e6707efb86aa6659fc888b019e9dbce13ce9ec50ec91"
+  "package_sha256": "76badf561125565483c8fcd18463b663ec61c1b69e54c821f1ad019ff54cf1d7"
 }

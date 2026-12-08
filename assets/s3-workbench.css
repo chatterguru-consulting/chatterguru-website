@@ -424,21 +424,6 @@ body.wb-page {
   line-height: 1.45;
 }
 
-.wb-ws-details {
-  margin-top: 10px;
-  padding: 8px 9px;
-  border-radius: 7px;
-  background: rgba(8, 16, 26, 0.55);
-  border: 1px dashed var(--wb-line);
-}
-
-.wb-ws-details summary {
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--wb-accent);
-}
-
 .wb-footer {
   padding: 10px 16px;
   background: #09121e;
