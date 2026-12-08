@@ -27,6 +27,20 @@
           receiptUrl: null,
           extraLinks: [],
           example: { model: "flight.survey_valley_preview", params: { scene: "synthetic_survey_valley", camera_mode: "chase" } }
+        },
+        {
+          id: "sabino-flight",
+          label: "Sabino Canyon 3D Flight (USGS 3DEP · 4 Cameras · PFD)",
+          src: "demos/s3/fly-sabino/index.html?embed=1",
+          standalone: "demos/s3/fly-sabino/index.html",
+          guide: "s3-studio.html#examples",
+          model: "flight.sabino_canyon_terrain",
+          modelVersion: "s3-flight-manifest-v1",
+          lane: "Browser GPU (L0 static · 0 external requests)",
+          validity: "Passive USGS 3DEP bare-earth terrain (766–1,636 m unconverted NAVD88; 0.355 m 5-GPS RMSE / 3.506 m all-6 RMSE). Illustrative EO/MWIR/LWIR/Range surface views (not calibrated radiometry); zero OSM geometry or radar performance.",
+          receiptUrl: "demos/s3/fly-sabino/manifest.json",
+          extraLinks: [{ label: "Flight manifest (JSON)", href: "demos/s3/fly-sabino/manifest.json" }],
+          example: { model: "flight.sabino_canyon_terrain", params: { preset_site: "sabino_canyon_az", camera: "chase", surface: "eo" } }
         }
       ]
     },

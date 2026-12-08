@@ -1,0 +1,259 @@
+/* Sabino Canyon 3D Flight Studio (Epic 2) — Responsive dark-slate S³ cockpit & 3D viewport */
+:root {
+  --bg: #08101a;
+  --panel: rgba(12, 22, 34, 0.93);
+  --card: #122133;
+  --line: #28415a;
+  --text: #e8f0f6;
+  --muted: #9ab0c4;
+  --accent: #7fd3cf;
+  --warn: #f2c14e;
+  --ok: #58d68d;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow-x: hidden;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+header.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 9px 14px;
+  background: rgba(10, 19, 30, 0.96);
+  border-bottom: 1px solid var(--line);
+}
+
+header.topbar h1 {
+  font-size: 16px;
+  margin: 0;
+  flex: 1;
+  min-width: 200px;
+}
+
+body.embed-mode header.topbar { display: none; }
+
+main {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 12px 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 9px 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.toolbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+button, select {
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: #172b42;
+  border: 1px solid #355473;
+  border-radius: 7px;
+  padding: 6px 10px;
+  min-height: 34px;
+  cursor: pointer;
+}
+
+button:hover, select:hover { border-color: var(--accent); }
+button.primary, button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #062026;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+button:disabled { opacity: 0.48; cursor: not-allowed; }
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 2px solid var(--warn);
+  outline-offset: 2px;
+}
+
+.viewport {
+  position: relative;
+  width: 100%;
+  height: min(64vh, 560px);
+  min-height: 360px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #0b1623;
+}
+
+#flightScene {
+  position: absolute;
+  inset: 0;
+}
+
+.hud-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  max-width: calc(100% - 20px);
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--text);
+  pointer-events: none;
+}
+
+.hud-badge.warn {
+  border-color: rgba(242, 193, 78, 0.55);
+  color: var(--warn);
+}
+
+.pfd-wrap {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 5;
+  width: 248px;
+  height: 176px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(7, 14, 22, 0.84);
+  border: 1px solid rgba(127, 211, 207, 0.45);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.pfd-wrap[hidden] { display: none; }
+
+#pfdCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.telemetry {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.telemetry div {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+
+.telemetry dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.telemetry dd {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 9px 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.timeline {
+  flex: 1;
+  min-width: 160px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timeline input[type="range"] {
+  width: 100%;
+}
+
+.pilot-pad {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.pilot-pad[hidden] { display: none; }
+
+.pilot-pad .keys {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  flex: 1 1 220px;
+}
+
+.status-line {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+footer.meta {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 8px 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+footer.meta code { color: var(--text); }
+
+@media (max-width: 720px) {
+  main { padding: 8px; }
+  .viewport { height: 50vh; min-height: 300px; }
+  .pfd-wrap { width: 172px; height: 124px; right: 8px; bottom: 8px; }
+}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sabino Canyon 3D Flight Studio | Chatterguru S³</title>
+  <meta name="description" content="Fly a synthetic research aircraft over real USGS 3DEP Sabino Canyon terrain in 3D with four camera modes, a glass primary flight display, guided canyon flyby, and illustrative EO/MWIR/LWIR/Range surface views.">
+  <link rel="icon" href="../../../favicon.ico">
+  <link rel="stylesheet" href="../vendor/cesium-1.119.0/Widgets/widgets.css">
+  <link rel="stylesheet" href="sabino-flight.css?v=2026-12-08">
+  <script defer src="../vendor/cesium-1.119.0/Cesium.js"></script>
+  <script defer src="sabino-flight.js?v=2026-12-08"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="../../../s3-workbench.html#flight/sabino-flight">← S³ Web Workbench</a>
+    <h1>Sabino Canyon 3D Flight Studio</h1>
+    <a href="manifest.json">Manifest &amp; Provenance</a>
+    <a href="../../../s3-studio.html">S³ Studio</a>
+  </header>
+
+  <main>
+    <section class="toolbar" aria-label="Flight studio mode, camera, and surface view controls">
+      <div class="toolbar-group" role="group" aria-label="Flight mode">
+        <button id="mode-guided" type="button" aria-pressed="true">Guided Flyby</button>
+        <button id="mode-pilot" type="button" aria-pressed="false">Manual Pilot</button>
+      </div>
+      <div class="toolbar-group">
+        <label for="sel-camera">Camera
+          <select id="sel-camera">
+            <option value="chase" selected>1. Chase View</option>
+            <option value="cockpit">2. Cockpit / Pilot Eye</option>
+            <option value="orbit">3. Orbit / Inspect</option>
+            <option value="topdown">4. Top-Down Tactical</option>
+          </select>
+        </label>
+        <label for="sel-surface">Surface View
+          <select id="sel-surface">
+            <option value="eo" selected>EO · Natural Desert Relief</option>
+            <option value="mwir">MWIR · Illustrative 3–5 µm</option>
+            <option value="lwir">LWIR · Illustrative 8–14 µm</option>
+            <option value="range">Elevation / Contour Relief</option>
+          </select>
+        </label>
+        <button id="btn-pfd" type="button" aria-pressed="true" aria-controls="pfdWrap">Glass PFD</button>
+      </div>
+    </section>
+
+    <section class="viewport" id="flightViewport" tabindex="0" aria-label="Sabino Canyon 3D flight viewport">
+      <div id="flightScene"></div>
+      <div class="hud-badge" id="surfaceBadge">Loading Sabino Canyon USGS 3DEP terrain…</div>
+      <div class="pfd-wrap" id="pfdWrap" aria-label="Glass primary flight display">
+        <canvas id="pfdCanvas" width="248" height="176"></canvas>
+      </div>
+    </section>
+
+    <dl class="telemetry" aria-label="Flight telemetry">
+      <div><dt>Airspeed</dt><dd id="tel-spd">—</dd></div>
+      <div><dt>Altitude (MSL)</dt><dd id="tel-msl">—</dd></div>
+      <div><dt>Clearance (AGL)</dt><dd id="tel-agl">—</dd></div>
+      <div><dt>Heading</dt><dd id="tel-hdg">—</dd></div>
+      <div><dt>Bank / Pitch</dt><dd id="tel-att">—</dd></div>
+      <div><dt>Ground Elev.</dt><dd id="tel-gnd">—</dd></div>
+    </dl>
+
+    <section class="transport" aria-label="Playback and viewpoint controls">
+      <button class="primary" id="btn-play" type="button" disabled>Play flyby</button>
+      <button id="btn-reset" type="button" disabled>Reset</button>
+      <button id="btn-mark" type="button" disabled>Mark view</button>
+      <button id="btn-recall" type="button" disabled>Recall mark</button>
+      <label class="timeline" id="timelineWrap">
+        <span class="sr-only">Flyby timeline</span>
+        <input id="seek" type="range" min="0" max="200" value="0">
+        <output id="elapsed">0.0 s</output>
+      </label>
+    </section>
+
+    <section class="pilot-pad" id="pilotPad" hidden aria-label="Manual pilot controls">
+      <p class="keys">Manual pilot: Arrow keys bank/pitch · Q/E rudder · W/S throttle · Esc pauses (automatic 45 m AGL canyon floor guard).</p>
+      <button type="button" data-intent="left">Bank L</button>
+      <button type="button" data-intent="right">Bank R</button>
+      <button type="button" data-intent="up">Pitch Up</button>
+      <button type="button" data-intent="down">Pitch Dn</button>
+      <button type="button" data-intent="yawLeft">Yaw L</button>
+      <button type="button" data-intent="yawRight">Yaw R</button>
+      <label>Throttle <output id="powerOut">55%</output>
+        <input id="throttle" type="range" min="20" max="100" value="55">
+      </label>
+    </section>
+
+    <p class="status-line" id="statusLine" role="status">Initializing Sabino Canyon 3D Flight Studio…</p>
+
+    <footer class="meta" id="provFooter">
+      <strong>Passive civilian terrain flight:</strong> USGS 3DEP bare-earth elevation (unconverted NAVD88; spot-checked at six NOAA/NGS marks: 0.355 m 5-GPS-OBS RMSE, 3.506 m all-6 RMSE; point checks do not validate the whole grid). Synthetic aircraft; EO/MWIR/LWIR/Range surface views are illustrative palettes, not calibrated radiometry. Zero OSM derivative geometry or radar performance models.
+    </footer>
+  </main>
+</body>
+</html>
