@@ -32,6 +32,7 @@
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
     <nav class="nav" id="primary-nav" aria-label="Primary navigation">
       <a aria-current="page" href="index.html">Home</a>
+      <a href="s3-workbench.html">S³ Workbench</a>
       <a href="s3-studio.html">S³ Studio</a>
       <a href="career-intel.html">Career Intel</a>
       <a href="radar-rf-ew.html">Radar/RF</a>
@@ -49,8 +50,9 @@
         <h1>Sensor Scenario Studio</h1>
         <p>Sensor Scenario Studio is Chatterguru’s Workbench for building scenes, simulating sensors and inspecting results such as range–Doppler maps and tracks.</p>
         <div class="hero-actions">
-          <a class="button" href="#try">Try an example</a>
-          <a class="button secondary" href="s3-studio.html">Explore S³</a>
+          <a class="button" href="s3-workbench.html">Open S³ Web Workbench</a>
+          <a class="button secondary" href="demos/s3/arcade-dogfight/index.html">Play 1v1 Arcade Dogfight</a>
+          <a class="button secondary" href="#try">Browse browser demos</a>
         </div>
       </div>
     </section>
@@ -63,6 +65,42 @@
           <p>Each example is labelled with where its results come from. <a href="s3-studio.html#examples">See every example and what the labels mean</a>.</p>
         </div>
         <div class="demo-grid">
+          <article class="card demo-card">
+            <span class="badge preview">Unified Web Workbench · 4 Studios</span>
+            <h3>S³ Web Workbench</h3>
+            <p>Open Flight Studio, Anywhere Scenario terrain provenance, RF Comms (including opt-in live browser Python) and SATCOM in one browser workspace.</p>
+            <div class="hero-actions">
+              <a class="button" href="s3-workbench.html">Open S³ Workbench</a>
+              <a class="button secondary" href="s3-workbench.html#comms/tr38901-pyodide">Live Python COMMS</a>
+            </div>
+          </article>
+          <article class="card demo-card">
+            <span class="badge preview">Interactive 3D · 1v1 &amp; Air Rally</span>
+            <h3>1v1 Arcade Dogfight &amp; Air Rally</h3>
+            <p>Fly head-to-head against the computer (or local 2-player) in a 3D valley with cartoon tag rockets (F), shields (G), radar mini-map and a 3-gate Air Rally race.</p>
+            <div class="hero-actions">
+              <a class="button" href="demos/s3/arcade-dogfight/index.html">Play 1v1 Dogfight</a>
+              <a class="button secondary" href="s3-workbench.html#flight/arcade-dogfight">In Workbench</a>
+            </div>
+          </article>
+          <article class="card demo-card">
+            <span class="badge preview">Real USGS 3DEP terrain</span>
+            <h3>Sabino Canyon 3D Flight Studio</h3>
+            <p>Fly over 874 m of real Santa Catalina canyon terrain in Tucson with four live cameras, a glass PFD HUD, and illustrative EO/MWIR/LWIR/Range views.</p>
+            <div class="hero-actions">
+              <a class="button" href="demos/s3/fly-sabino/index.html">Fly Sabino Canyon</a>
+              <a class="button secondary" href="s3-workbench.html#flight/sabino-flight">In Workbench</a>
+            </div>
+          </article>
+          <article class="card demo-card">
+            <span class="badge recorded">Opt-in Browser Python · Pyodide</span>
+            <h3>Live 3GPP TR 38.901 Python Lab</h3>
+            <p>Run the allow-listed civilian 3GPP TR 38.901 &amp; TDL-A–E Python modules directly in a Web Worker on your device, or explore precomputed SATCOM sweeps.</p>
+            <div class="hero-actions">
+              <a class="button" href="demos/s3/comms-pyodide/index.html">Open Live Python Lab</a>
+              <a class="button secondary" href="demos/s3/comms-satcom/index.html">Precomputed Explorer</a>
+            </div>
+          </article>
           <article class="card demo-card">
             <span class="badge preview">Workbench export</span>
             <h3>Two scenes in 3D</h3>
@@ -135,6 +173,7 @@
     <div class="footer-inner">
       <span>Chatterguru Consulting LLC</span>
       <nav aria-label="Footer">
+        <a href="s3-workbench.html">S³ Web Workbench</a>
         <a href="s3-studio.html">Sensor Scenario Studio</a>
         <a href="career-intel.html">Career Intel</a>
         <a href="capabilities.html">Capabilities</a>

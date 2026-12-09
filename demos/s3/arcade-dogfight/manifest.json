@@ -1,0 +1,40 @@
+{
+  "schema": "s3-arcade-dogfight-manifest-v1",
+  "title": "1v1 Arcade Dogfight & Air Rally (Browser Flight Studio)",
+  "source_repo": "chatterguru-radar-eccm-sandbox",
+  "source_commit": "69b0f5b0aa8e2bb95dfe23c6c4637987a956c05b",
+  "source_tree_clean": true,
+  "rules_reference": "src/eccm_sandbox/workbench/flight_rally.py",
+  "modes": [
+    "duel-ai",
+    "duel-2p",
+    "rally-ai"
+  ],
+  "rules": {
+    "tag_reach_m": 300,
+    "tag_flight_s": 1.0,
+    "tag_cooldown_s": 4.0,
+    "shield_duration_s": 1.5,
+    "shield_cooldown_s": 6.0,
+    "match_limit_s": 90,
+    "win_tags": 3,
+    "rally_gates_m": [
+      [
+        300,
+        610
+      ],
+      [
+        600,
+        620
+      ],
+      [
+        900,
+        600
+      ]
+    ],
+    "rally_lane_spacing_m": 55,
+    "rally_limit_s": 35
+  },
+  "external_hosts": [],
+  "payload_sha256": "371ca12f8ec895ec83c4f30f0193d73fcd213f74384a09fa816395214deb296f"
+}
