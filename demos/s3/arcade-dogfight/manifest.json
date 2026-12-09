@@ -1,0 +1,52 @@
+{
+  "schema": "s3-arcade-dogfight-manifest-v2",
+  "title": "1v1 Arcade Flight & Air Rally (Fictional Browser Arcade Game)",
+  "source_repo": "chatterguru-radar-eccm-sandbox",
+  "source_commit": "69b0f5b0aa8e2bb95dfe23c6c4637987a956c05b",
+  "source_tree_clean": true,
+  "rules_design_reference": "src/eccm_sandbox/workbench/flight_rally.py (design reference; not independently runtime-verified parity)",
+  "modes": [
+    "duel-ai",
+    "duel-2p",
+    "rally-ai"
+  ],
+  "rules": {
+    "tag_reach_m": 300,
+    "tag_flight_s": 1.0,
+    "tag_cooldown_s": 4.0,
+    "shield_duration_s": 1.5,
+    "shield_cooldown_s": 6.0,
+    "match_limit_s": 90,
+    "win_tags": 3,
+    "rally_gates_m": [
+      [
+        300,
+        610
+      ],
+      [
+        600,
+        620
+      ],
+      [
+        900,
+        600
+      ]
+    ],
+    "rally_lane_spacing_m": 55,
+    "rally_limit_s": 35
+  },
+  "hardware_verification": {
+    "simulated_gamepad_cdp": true,
+    "physical_dualshock4_verified": false,
+    "physical_iphone_verified": false,
+    "notes": "Browser Gamepad API tested via simulated standard controller in headless Chrome; physical USB/Bluetooth DualShock 4 and iPhone acceptance remains pending."
+  },
+  "external_hosts": [],
+  "file_sha256": {
+    "demos/s3/arcade-dogfight/index.html": "da07fd51035b31a543d39d22037cdc310052f43e4bfa60550f2a43b5a8830330",
+    "demos/s3/arcade-dogfight/arcade-dogfight.css": "fb2d7534335a3bad91b5a793de068a28d4b56f88a1728f619e7ddbede098fd90",
+    "demos/s3/arcade-dogfight/arcade-dogfight.js": "21b7b1f9118ac7f9655c11aa903a6d7ab72c29b69afbb8874ab17e59ac34495f",
+    "assets/s3-gamepad.js": "d37a8461c1741d7ddc69f2243c57fef08f6ec2dde47fd6b2e1044daca9617d02"
+  },
+  "payload_sha256": "8564cfe2626b217e4159fe7d66c51d1bbecdfa1691c6375f0335567616ecd52c"
+}

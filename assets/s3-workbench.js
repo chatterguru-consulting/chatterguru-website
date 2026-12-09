@@ -12,7 +12,7 @@
     flight: {
       id: "flight",
       title: "Flight Studio",
-      summary: "Browser flight previews: a fictional survey valley, and real Sabino Canyon terrain with four cameras and a glass PFD. The desktop Workbench adds paired EO/IR/LiDAR sensors and offline photogrammetry.",
+      summary: "Browser flight demos: Survey Flight valley preview, real Sabino Canyon USGS 3DEP terrain with 4 cameras and glass PFD, and 1v1 Arcade Dogfight & Air Rally (vs Computer or Local 2-Player).",
       presets: [
         {
           id: "survey-flight",
@@ -41,6 +41,20 @@
           receiptUrl: "demos/s3/fly-sabino/manifest.json",
           extraLinks: [{ label: "Flight manifest (JSON)", href: "demos/s3/fly-sabino/manifest.json" }],
           example: { model: "flight.sabino_canyon_terrain", params: { preset_site: "sabino_canyon_az", camera: "chase", surface: "eo" } }
+        },
+        {
+          id: "arcade-dogfight",
+          label: "1v1 Arcade Dogfight & Air Rally",
+          src: "demos/s3/arcade-dogfight/index.html?embed=1",
+          standalone: "demos/s3/arcade-dogfight/index.html",
+          guide: "s3-studio.html#examples",
+          model: "flight.arcade_dogfight_rally",
+          modelVersion: "s3-arcade-dogfight-manifest-v2",
+          lane: "Browser Canvas 3D (L0 static · 0 external requests)",
+          validity: "Fictional, non-weaponized recreational arcade game modeled on the desktop Survey Flight Lab Air Rally & Arcade Dogfight design reference (300 m tag reach, 1.0 s tag flight, 1.5 s shield, first to 3 tags / 90 s clock; Air Rally 3 gates at 610/620/600 m). Keyboard, touch, local 2-player, and provisional standard browser Gamepad API support.",
+          receiptUrl: "demos/s3/arcade-dogfight/manifest.json",
+          extraLinks: [{ label: "Arcade manifest (JSON)", href: "demos/s3/arcade-dogfight/manifest.json" }],
+          example: { model: "flight.arcade_dogfight_rally", params: { mode: "duel-ai", view: "chase", callsign: "Viper" } }
         }
       ]
     },

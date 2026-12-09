@@ -32,6 +32,7 @@
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
     <nav class="nav" id="primary-nav" aria-label="Primary navigation">
       <a href="index.html">Home</a>
+      <a href="s3-workbench.html">S³ Workbench</a>
       <a aria-current="page" href="s3-studio.html">S³ Studio</a>
       <a href="radar-rf-ew.html">Radar/RF</a>
       <a href="capabilities.html">Capabilities</a>
@@ -73,6 +74,16 @@
             <a class="button" href="demos/s3/fly/index.html">Open Survey Flight</a>
           </article>
           <article class="card demo-card">
+            <span class="badge preview">Fictional arcade game · Recreational</span>
+            <h3>1v1 Arcade Flight &amp; Air Rally</h3>
+            <p>A fictional, non-weaponized browser arcade game: 1v1 tag (F) &amp; shield (G) against the computer or local 2-player on one keyboard, plus a 3-gate Air Rally race. Includes 3D chase view, North-up tactical map, touch controls, and provisional standard browser Gamepad API support.</p>
+            <p class="meta">Design reference: desktop Survey Flight Lab rules (300 m tag reach, 1.0 s tag flight, 1.5 s shield, first to 3 tags or 90 s clock; Air Rally 610/620/600 m gates); no operational flight-performance fidelity. Zero external requests (<a href="demos/s3/arcade-dogfight/manifest.json">manifest.json</a>).</p>
+            <div class="hero-actions">
+              <a class="button" href="demos/s3/arcade-dogfight/index.html">Open Arcade Flight</a>
+              <a class="button secondary" href="s3-workbench.html#flight/arcade-dogfight">Open in Workbench</a>
+            </div>
+          </article>
+          <article class="card demo-card">
             <span class="badge preview">Real USGS 3DEP terrain</span>
             <h3>Sabino Canyon 3D Flight Studio</h3>
             <p>Fly a synthetic research aircraft through 874 m of real Santa Catalina canyon relief in Tucson, Arizona. Switch live between four camera modes (Chase, Cockpit Eye, Orbit, Top-Down), toggle a live Canvas glass Primary Flight Display (PFD) with real-terrain AGL clearance, mark/recall viewpoints, and inspect illustrative EO, MWIR, LWIR and elevation contour surface views.</p>
@@ -107,6 +118,16 @@
             <p class="meta">10 m USGS 3DEP analysis DEM (20 m globe mesh; unconverted NAVD88 orthometric heights). Spot-checked against six NOAA/NGS control marks: 0.355 m RMSE across five modern GPS-observed marks and 3.506 m RMSE across all six marks including one historical VERTCON3/rock-outcrop mark; point-specific spot checks do not validate grid-wide terrain accuracy or radar performance. Includes OpenStreetMap (ODbL 1.0) buildings and roads (<a href="demos/s3/coverage/sabino-canyon/osm-derivative.geojson" download>download ODbL GeoJSON</a> · <a href="demos/s3/coverage/sabino-canyon/terrain-audit.json">terrain audit receipt</a>).</p>
             <a class="button" href="demos/s3/coverage/sabino-canyon/index.html">Open Sabino Canyon in 3D</a>
             <a class="button secondary" href="s3-coverage-guide.html">Read the model guide</a>
+          </article>
+          <article class="card demo-card">
+            <span class="badge recorded">Opt-in Browser Python · Pyodide</span>
+            <h3>Live 3GPP TR 38.901 Python Lab (Lane L1)</h3>
+            <p>Execute the exact allow-listed civilian S³ Python propagation and TDL fading modules live inside a browser Web Worker via opt-in Pyodide v0.27.5 + NumPy, with SHA-256 package verification and downloadable JSON job receipts.</p>
+            <p class="meta">Zero external requests before opt-in. Enabling downloads pinned Pyodide + NumPy (~12 MB from jsDelivr) and runs the same shared reference sweep as the S³ job API (<a href="demos/s3/comms-pyodide/pkg/package_manifest.json">package_manifest.json</a>).</p>
+            <div class="hero-actions">
+              <a class="button" href="demos/s3/comms-pyodide/index.html">Open Live Python Lab</a>
+              <a class="button secondary" href="s3-workbench.html#comms/tr38901-pyodide">Open in Workbench</a>
+            </div>
           </article>
           <article class="card demo-card">
             <span class="badge recorded">Precomputed Python sweeps</span>

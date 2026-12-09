@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1v1 Arcade Dogfight &amp; Air Rally | Chatterguru S³ Flight Studio</title>
+  <meta name="description" content="Fly a 1v1 Arcade Dogfight against the computer or a local rival, or race through three altitude gates in Air Rally — directly in your browser with zero external downloads.">
+  <link rel="stylesheet" href="arcade-dogfight.css">
+</head>
+<body>
+  <header class="ad-header">
+    <h1>S³ Flight Studio · 1v1 Arcade Dogfight &amp; Air Rally</h1>
+    <div class="ad-header-links">
+      <a href="../../../s3-workbench.html#flight/arcade-dogfight">← S³ Web Workbench</a>
+      <a href="../fly-sabino/index.html">Sabino Canyon 3D</a>
+      <a href="manifest.json">manifest.json</a>
+    </div>
+  </header>
+
+  <main class="ad-shell">
+    <section class="ad-toolbar" aria-label="Match settings and controls">
+      <label>Mode
+        <select id="ad-mode">
+          <option value="duel-ai" selected>1v1 Arcade Dogfight · vs Computer</option>
+          <option value="duel-2p">1v1 Arcade Dogfight · Local 2-Player</option>
+          <option value="rally-ai">Air Rally · 3-Gate Race vs Computer</option>
+        </select>
+      </label>
+      <label>View
+        <select id="ad-view">
+          <option value="chase" selected>3D Chase + Radar</option>
+          <option value="map">North-Up Arena Map</option>
+        </select>
+      </label>
+      <label>Callsign
+        <input id="ad-callsign" type="text" maxlength="18" value="Viper" aria-label="Your pilot callsign">
+      </label>
+      <button class="ad-btn primary" id="ad-start" type="button">Start Match</button>
+      <button class="ad-btn" id="ad-reset" type="button">Rematch</button>
+      <span class="ad-gp-pill" id="ad-gp-pill" role="status" title="Connect a standard or PlayStation-family gamepad and press any button (provisional browser Gamepad API support)">Gamepad: press any button</span>
+      <label class="ad-invert-label"><input id="ad-invert-y" type="checkbox"> Invert Y</label>
+    </section>
+
+    <section class="ad-scoreboard" aria-label="Scoreboard" aria-live="polite">
+      <div class="ad-pilot-score">
+        <span class="ad-pilot-dot" style="background:var(--teal)" aria-hidden="true"></span>
+        <span class="ad-pilot-name" id="ad-name-0">Viper</span>
+        <span class="ad-pilot-pts" id="ad-pts-0">0</span>
+      </div>
+      <div class="ad-clock-box">
+        <div class="ad-clock" id="ad-clock">90 s</div>
+        <div class="ad-clock-sub" id="ad-clock-sub">First to 3 tags</div>
+      </div>
+      <div class="ad-pilot-score right">
+        <span class="ad-pilot-pts" id="ad-pts-1">0</span>
+        <span class="ad-pilot-name" id="ad-name-1">Computer</span>
+        <span class="ad-pilot-dot" style="background:var(--amber)" aria-hidden="true"></span>
+      </div>
+    </section>
+
+    <div class="ad-banner" id="ad-banner" role="status" aria-live="polite">
+      <span id="ad-msg">First to three tags wins. Press Start Match or fly with Arrows / WASD.</span>
+      <span id="ad-range-readout">Range 55 m · Alt 610 m</span>
+    </div>
+
+    <div class="ad-stage">
+      <canvas id="ad-canvas" aria-label="3D flight arena and tactical radar showing both aircraft"></canvas>
+    </div>
+
+    <section class="ad-controls-panel" aria-label="Flight and arcade controls">
+      <div class="ad-actions" id="ad-duel-actions">
+        <div class="ad-action-wrap">
+          <button class="ad-btn tag-btn" id="ad-tag" type="button">Launch Tag (F)</button>
+          <div class="ad-cd-track" aria-hidden="true"><div class="ad-cd-fill" id="ad-tag-cd"></div></div>
+        </div>
+        <div class="ad-action-wrap">
+          <button class="ad-btn shield-btn" id="ad-shield" type="button">Shield (G)</button>
+          <div class="ad-cd-track" aria-hidden="true"><div class="ad-cd-fill shield" id="ad-shield-cd"></div></div>
+        </div>
+      </div>
+
+      <div class="ad-pad" role="group" aria-label="Touch flight controls">
+        <button class="ad-btn" type="button" data-key="left">◀ Bank L</button>
+        <button class="ad-btn" type="button" data-key="right">Bank R ▶</button>
+        <button class="ad-btn" type="button" data-key="up">▲ Nose Up</button>
+        <button class="ad-btn" type="button" data-key="down">▼ Nose Dn</button>
+      </div>
+
+      <label class="ad-throttle">
+        Throttle
+        <input id="ad-throttle" type="range" min="15" max="100" value="55">
+        <output id="ad-throttle-val">55%</output>
+      </label>
+    </section>
+
+    <p class="ad-help" id="ad-help">
+      <span>Fly: <kbd>Arrows</kbd> / <kbd>WASD</kbd> / <strong>Gamepad L-Stick</strong> · Tag: <kbd>F</kbd> / <strong>×</strong> · Shield: <kbd>G</kbd> / <strong>○</strong> · Throttle: <strong>R2/L2</strong> or <strong>D-Pad</strong> · View: <kbd>V</kbd> / <strong>□</strong> · Pause: <kbd>Space</kbd> / <strong>Options</strong></span>
+      <span>Fictional civilian arcade game (standard browser Gamepad API; physical USB/Bluetooth hardware support provisional · zero external requests)</span>
+    </p>
+  </main>
+
+  <script src="../../../assets/s3-gamepad.js"></script>
+  <script src="arcade-dogfight.js"></script>
+</body>
+</html>

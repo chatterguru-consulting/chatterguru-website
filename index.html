@@ -32,6 +32,7 @@
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
     <nav class="nav" id="primary-nav" aria-label="Primary navigation">
       <a aria-current="page" href="index.html">Home</a>
+      <a href="s3-workbench.html">S³ Workbench</a>
       <a href="s3-studio.html">S³ Studio</a>
       <a href="career-intel.html">Career Intel</a>
       <a href="radar-rf-ew.html">Radar/RF</a>
@@ -49,8 +50,9 @@
         <h1>Sensor Scenario Studio</h1>
         <p>Sensor Scenario Studio is Chatterguru’s Workbench for building scenes, simulating sensors and inspecting results such as range–Doppler maps and tracks.</p>
         <div class="hero-actions">
-          <a class="button" href="#try">Try an example</a>
-          <a class="button secondary" href="s3-studio.html">Explore S³</a>
+          <a class="button" href="s3-workbench.html">Open S³ Web Workbench</a>
+          <a class="button secondary" href="s3-studio.html">Explore S³ Studio</a>
+          <a class="button secondary" href="#try">Browse browser demos</a>
         </div>
       </div>
     </section>
@@ -58,11 +60,29 @@
     <section class="section alt" id="try">
       <div class="section-inner">
         <div class="section-heading">
-          <p class="mini-label">Try it in your browser</p>
-          <h2>Fly a scenario in 3D, or step through a recorded radar run.</h2>
+          <p class="mini-label">Engineering &amp; Educational Workbenches</p>
+          <h2>Explore S³ in your browser, from live Python channel models to recorded radar replays.</h2>
           <p>Each example is labelled with where its results come from. <a href="s3-studio.html#examples">See every example and what the labels mean</a>.</p>
         </div>
         <div class="demo-grid">
+          <article class="card demo-card">
+            <span class="badge preview">Unified Web Workbench · 4 Studios</span>
+            <h3>S³ Web Workbench</h3>
+            <p>Open Flight Studio, Anywhere Scenario terrain provenance, RF Comms (including opt-in live browser Python) and SATCOM in one engineering workspace.</p>
+            <div class="hero-actions">
+              <a class="button" href="s3-workbench.html">Open S³ Workbench</a>
+              <a class="button secondary" href="s3-workbench.html#anywhere/sabino-terrain">Anywhere Terrain</a>
+            </div>
+          </article>
+          <article class="card demo-card">
+            <span class="badge recorded">Opt-in Browser Python · Pyodide</span>
+            <h3>Live 3GPP TR 38.901 &amp; SATCOM Labs</h3>
+            <p>Run the allow-listed civilian 3GPP TR 38.901 &amp; TDL-A–E Python modules directly in a Web Worker on your device, or explore precomputed SATCOM sweeps.</p>
+            <div class="hero-actions">
+              <a class="button" href="demos/s3/comms-pyodide/index.html">Open Live Python Lab</a>
+              <a class="button secondary" href="demos/s3/comms-satcom/index.html">SATCOM &amp; Comms Explorer</a>
+            </div>
+          </article>
           <article class="card demo-card">
             <span class="badge preview">Workbench export</span>
             <h3>Two scenes in 3D</h3>
@@ -83,6 +103,32 @@
             <h3>Career Intel Workbench</h3>
             <p>Private, explainable job discovery, pay transparency, ghost-job flags, and evidence-grounded resume/document studios — built with AI and 1,600+ automated tests.</p>
             <a class="button" href="career-intel.html">Explore Career Intel</a>
+          </article>
+        </div>
+
+        <div class="section-heading" style="margin-top: 2.5rem;">
+          <p class="mini-label">Interactive Flight Experiences · Passive Terrain &amp; Fictional Arcade</p>
+          <h2>Fly public terrain or try a fictional arcade flight demo.</h2>
+          <p>Separate from the scientific engineering models above: passive civilian terrain flight over USGS 3DEP elevation and a non-weaponized recreational arcade game.</p>
+        </div>
+        <div class="demo-grid">
+          <article class="card demo-card">
+            <span class="badge preview">Passive USGS 3DEP terrain</span>
+            <h3>Sabino Canyon 3D Flight Studio</h3>
+            <p>Fly over 874 m of real Santa Catalina canyon terrain in Tucson with four live cameras, a glass PFD HUD, illustrative EO/MWIR/LWIR/Range palettes, and keyboard/touch/gamepad controls.</p>
+            <div class="hero-actions">
+              <a class="button" href="demos/s3/fly-sabino/index.html">Fly Sabino Canyon</a>
+              <a class="button secondary" href="s3-workbench.html#flight/sabino-flight">In Workbench</a>
+            </div>
+          </article>
+          <article class="card demo-card">
+            <span class="badge preview">Fictional arcade game</span>
+            <h3>1v1 Arcade Flight &amp; Air Rally</h3>
+            <p>A recreational, non-weaponized browser arcade game: 1v1 tag (F) &amp; shield (G) vs. computer or local 2-player, plus a 3-gate Air Rally race with keyboard, touch, and provisional standard gamepad support.</p>
+            <div class="hero-actions">
+              <a class="button" href="demos/s3/arcade-dogfight/index.html">Open Arcade Flight</a>
+              <a class="button secondary" href="s3-workbench.html#flight/arcade-dogfight">In Workbench</a>
+            </div>
           </article>
         </div>
       </div>
@@ -135,6 +181,7 @@
     <div class="footer-inner">
       <span>Chatterguru Consulting LLC</span>
       <nav aria-label="Footer">
+        <a href="s3-workbench.html">S³ Web Workbench</a>
         <a href="s3-studio.html">Sensor Scenario Studio</a>
         <a href="career-intel.html">Career Intel</a>
         <a href="capabilities.html">Capabilities</a>
