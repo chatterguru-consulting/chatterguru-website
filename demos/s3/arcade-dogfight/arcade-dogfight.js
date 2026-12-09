@@ -1092,9 +1092,10 @@
   const p2ArrowMap = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
 
   window.addEventListener("keydown", (e) => {
-    if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+    if (e.target && e.target.closest && e.target.closest("input, select, textarea, button, a, [contenteditable]")) return;
     if (e.code === "Space") {
       e.preventDefault();
+      if (e.repeat) return;
       if (sim.done) resetMatch(true);
       else sim.playing = !sim.playing;
       syncHud();
@@ -1226,6 +1227,7 @@
       pilotPitchDeg: +sim.pilots[0].pitchDeg.toFixed(2),
       gamepadConnected: Boolean(lastGpState && lastGpState.connected),
       gamepadIsPlayStation: Boolean(lastGpState && lastGpState.isPlayStation),
+      gamepadFamily: lastGpState ? lastGpState.family : "none",
       gamepadLabel: lastGpState ? lastGpState.label : "",
       message: sim.message,
       result: sim.result
@@ -1237,6 +1239,7 @@
     fireTag: (seat = 0) => { queuedActions[seat].add("launch"); },
     raiseShield: (seat = 0) => { queuedActions[seat].add("shield"); },
     pollGamepadNow: (dt = 0.05) => { const gp = pollGamepad(dt); syncHud(); return gp; },
+    triggerRumble: (ms = 80) => { if (controller) controller.rumble(ms, 0.3, 0.2); },
     stepSim: (dt) => { const gp = pollGamepad(dt); stepSim(dt, gp); syncHud(); renderFrame(); }
   });
 

@@ -1,18 +1,44 @@
-/* S³ Flight Studio — Shared Browser Gamepad / PS4 DualShock 4 Controller Module
+/* S³ Flight Studio — Shared Browser Gamepad Controller Module
  *
- * Matches the desktop Survey Flight Lab gamepad conventions (flight_gamepad.py):
- * - 12% deadzone with smooth linear ramp after deadzone
- * - PlayStation DualShock 4 / DualSense detection (USB & Bluetooth) + Xbox/generic support
- * - Standard Gamepad API mapping plus safe non-standard DualShock 4 trigger fallback
+ * Implements standard HTML5 Gamepad API polling with PlayStation-family detection
+ * (provisional — verified via simulated Gamepad API in Chrome; physical USB/Bluetooth
+ * hardware acceptance remains pending per-device testing):
+ * - 12% deadzone with smooth linear ramp after deadzone (matching flight_gamepad.py)
+ * - Distinguishes explicit DS4 USB/BT product IDs (054c:05c4/09cc/0ba0), broader
+ *   PlayStation-family strings, and generic standard gamepads
  * - Edge-triggered face/menu buttons (no hold-repeat until released)
- * - Optional Pitch Y-axis inversion toggle (arcade up-is-up vs. flight-stick pull-to-climb)
- * - Optional dual-rumble haptic feedback (silently skipped where unsupported)
+ * - Optional Pitch Y-axis inversion toggle
+ * - Non-fatal optional dual-rumble haptic feedback (catches both sync errors and rejected promises)
  */
 (function () {
   "use strict";
 
-  const PS_RE = /054c|dualshock|wireless controller|playstation|dualsense|sony|ps4|ps5/i;
+  const DS4_ID_RE = /(?:054c.*(?:05c4|09cc|0ba0)|dualshock\s*4)/i;
+  const PS_FAMILY_RE = /\b054c\b|dualshock|dualsense|playstation|\bsony\b|\bps4\b|\bps5\b|^wireless controller\b/i;
   const DEFAULT_DEADZONE = 0.12;
+
+  function classifyController(id) {
+    const text = String(id || "");
+    if (DS4_ID_RE.test(text)) {
+      return {
+        isPlayStation: true,
+        family: "playstation_ds4_id",
+        label: "Controller connected (PlayStation DS4 ID)",
+      };
+    }
+    if (PS_FAMILY_RE.test(text)) {
+      return {
+        isPlayStation: true,
+        family: "playstation_family",
+        label: "Controller connected (PlayStation-family)",
+      };
+    }
+    return {
+      isPlayStation: false,
+      family: "standard_gamepad",
+      label: "Gamepad connected",
+    };
+  }
 
   function applyDeadzone(val, dz) {
     const v = Number(val) || 0;
@@ -53,7 +79,7 @@
     for (let i = 0; i < pads.length; i++) {
       const gp = pads[i];
       if (!gp || !gp.connected) continue;
-      if (PS_RE.test(gp.id || "")) return gp;
+      if (DS4_ID_RE.test(gp.id || "") || PS_FAMILY_RE.test(gp.id || "")) return gp;
       if (!fallback) fallback = gp;
     }
     return fallback;
@@ -110,8 +136,9 @@
         return {
           connected: false,
           isPlayStation: false,
+          family: "none",
           id: "",
-          label: "PS4 / Gamepad: press any button",
+          label: "Gamepad: press any button",
           mapping: "",
           bank: 0,
           pitch: 0,
@@ -126,7 +153,7 @@
         };
       }
 
-      const isPS = PS_RE.test(gp.id || "");
+      const info = classifyController(gp.id);
       lastConnected = true;
       lastId = gp.id || "Gamepad";
 
@@ -179,9 +206,10 @@
 
       return {
         connected: true,
-        isPlayStation: isPS,
+        isPlayStation: info.isPlayStation,
+        family: info.family,
         id: lastId,
-        label: isPS ? "PS4 DualShock 4 Connected" : "Gamepad Connected",
+        label: info.label,
         mapping: gp.mapping || "non-standard",
         bank,
         pitch,
@@ -200,14 +228,17 @@
       const gp = pickGamepad();
       if (!gp || !gp.vibrationActuator || typeof gp.vibrationActuator.playEffect !== "function") return;
       try {
-        gp.vibrationActuator.playEffect("dual-rumble", {
+        const result = gp.vibrationActuator.playEffect("dual-rumble", {
           startDelay: 0,
           duration: Math.max(20, Math.min(500, durationMs || 120)),
           weakMagnitude: Math.max(0, Math.min(1, weak ?? 0.35)),
           strongMagnitude: Math.max(0, Math.min(1, strong ?? 0.25)),
         });
+        if (result && typeof result.catch === "function") {
+          result.catch(() => {});
+        }
       } catch {
-        // Ignore on browsers without haptic permission
+        // Non-fatal: optional haptics unavailable or blocked
       }
     }
 
@@ -220,5 +251,5 @@
     };
   }
 
-  window.S3FlightGamepad = Object.freeze({ createController, PS_RE, DEFAULT_DEADZONE });
+  window.S3FlightGamepad = Object.freeze({ createController, classifyController, DS4_ID_RE, PS_FAMILY_RE, DEFAULT_DEADZONE });
 })();

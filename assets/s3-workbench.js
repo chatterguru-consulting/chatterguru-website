@@ -49,9 +49,9 @@
           standalone: "demos/s3/arcade-dogfight/index.html",
           guide: "s3-studio.html#examples",
           model: "flight.arcade_dogfight_rally",
-          modelVersion: "s3-arcade-dogfight-manifest-v1",
+          modelVersion: "s3-arcade-dogfight-manifest-v2",
           lane: "Browser Canvas 3D (L0 static · 0 external requests)",
-          validity: "Civilian arcade game matching the desktop Survey Flight Lab Air Rally & Arcade Dogfight rules (300 m tag reach, 1.0 s tag flight, 1.5 s shield, first to 3 tags / 90 s clock; Air Rally 3 gates at 610/620/600 m). Keyboard, touch, local 2-player, and gamepad controls.",
+          validity: "Fictional, non-weaponized recreational arcade game modeled on the desktop Survey Flight Lab Air Rally & Arcade Dogfight design reference (300 m tag reach, 1.0 s tag flight, 1.5 s shield, first to 3 tags / 90 s clock; Air Rally 3 gates at 610/620/600 m). Keyboard, touch, local 2-player, and provisional standard browser Gamepad API support.",
           receiptUrl: "demos/s3/arcade-dogfight/manifest.json",
           extraLinks: [{ label: "Arcade manifest (JSON)", href: "demos/s3/arcade-dogfight/manifest.json" }],
           example: { model: "flight.arcade_dogfight_rally", params: { mode: "duel-ai", view: "chase", callsign: "Viper" } }

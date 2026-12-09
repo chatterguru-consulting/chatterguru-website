@@ -44,14 +44,26 @@ class ArcadeDogfightAndHomeNavTest(unittest.TestCase):
         self.assertIn('allow="gamepad"', wb_html)
 
         manifest = json.loads((demo_dir / "manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual(manifest["schema"], "s3-arcade-dogfight-manifest-v1")
+        self.assertEqual(manifest["schema"], "s3-arcade-dogfight-manifest-v2")
         self.assertEqual(manifest["external_hosts"], [])
         self.assertEqual(len(manifest["source_commit"]), 40)
         self.assertTrue(manifest["source_tree_clean"])
-        h = hashlib.sha256()
-        for name in ("index.html", "arcade-dogfight.css", "arcade-dogfight.js"):
-            h.update((demo_dir / name).read_bytes())
-        self.assertEqual(manifest["payload_sha256"], h.hexdigest())
+        # Explicit inventory must include all first-party runtime dependencies including shared s3-gamepad.js
+        inv = manifest["file_sha256"]
+        required_deps = {
+            "demos/s3/arcade-dogfight/index.html",
+            "demos/s3/arcade-dogfight/arcade-dogfight.css",
+            "demos/s3/arcade-dogfight/arcade-dogfight.js",
+            "assets/s3-gamepad.js",
+        }
+        self.assertTrue(required_deps.issubset(inv.keys()), f"Missing runtime deps in manifest: {required_deps - set(inv)}")
+        for rel_path, expected_sha in inv.items():
+            f = SITE / rel_path
+            self.assertTrue(f.is_file(), f"Manifest entry missing on disk: {rel_path}")
+            self.assertEqual(hashlib.sha256(f.read_bytes()).hexdigest(), expected_sha, f"Hash mismatch for {rel_path}")
+        canonical_blob = json.dumps(inv, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        self.assertEqual(manifest["payload_sha256"], hashlib.sha256(canonical_blob).hexdigest())
+        self.assertFalse(manifest["hardware_verification"]["physical_dualshock4_verified"])
 
     def test_homepage_studio_and_workbench_surface_new_demos(self):
         home = (SITE / "index.html").read_text(encoding="utf-8")

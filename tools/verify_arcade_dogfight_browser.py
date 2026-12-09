@@ -74,23 +74,40 @@ def _check_dogfight(cdp: _CDPSession, origin: str, label: str, width: int, heigh
           for (let i = 0; i < 180; i++) api.stepSim(0.05); // 9 s at ~45 m/s > 300 m
           const rallyState = api.getState();
 
-          // 5. Mock PS4 DualShock 4 (Vendor 054c) end-to-end verification
+          // 5. Mock Gamepad API (PlayStation DS4 ID, generic Wireless Controller, standard gamepad) + rejected playEffect Promise
+          let unhandledRejections = 0;
+          window.addEventListener('unhandledrejection', () => { unhandledRejections++; });
+
+          const classify = window.S3FlightGamepad.classifyController;
+          const famDs4 = classify('Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)').family;
+          const famPsGeneric = classify('Wireless Controller').family;
+          const famStd = classify('Xbox Wireless Controller').family;
+
           api.setMode('duel-ai');
           api.reset(false);
           const mkBtns = (activeIdx, r2Val = 0) => Array.from({ length: 16 }, (_, i) => ({
             pressed: activeIdx.includes(i),
             value: i === 7 ? r2Val : (activeIdx.includes(i) ? 1 : 0),
           }));
+          // Include a vibrationActuator whose playEffect returns a REJECTING Promise
           let mockPad = {
             id: 'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)',
             mapping: 'standard',
             connected: true,
             axes: [0, 0, 0, 0],
             buttons: mkBtns([]),
+            vibrationActuator: { playEffect: () => Promise.reject(new Error('haptics blocked')) },
           };
           navigator.getGamepads = () => [mockPad];
           api.pollGamepadNow(0.05);
           const ps4Connected = api.getState();
+
+          // Trigger rumble on rejecting Promise AND missing actuator -> must produce zero unhandled rejections
+          api.triggerRumble(60);
+          mockPad = { ...mockPad, vibrationActuator: undefined };
+          api.triggerRumble(60);
+          mockPad = { ...mockPad, vibrationActuator: { playEffect: () => Promise.reject(new Error('blocked again')) } };
+          await sleep(50);
 
           // Press Options (9) to start match
           mockPad = { ...mockPad, buttons: mkBtns([9]) };
@@ -107,6 +124,19 @@ def _check_dogfight(cdp: _CDPSession, origin: str, label: str, width: int, heigh
           api.stepSim(0.05);
           const ps4Actions = api.getState();
           navigator.getGamepads = () => [];
+          await sleep(50);
+
+          // 6. Accessibility: focused native button + Space does NOT hijack pause/resume, and repeated Space does NOT toggle
+          api.reset(true); // playing = true
+          const resetBtn = document.getElementById('ad-reset');
+          resetBtn.focus();
+          resetBtn.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ', bubbles: true, cancelable: true }));
+          const playingAfterFocusedBtnSpace = api.getState().playing;
+          resetBtn.blur();
+          document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ', repeat: true, bubbles: true, cancelable: true }));
+          const playingAfterRepeatSpace = api.getState().playing;
+          document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ', repeat: false, bubbles: true, cancelable: true }));
+          const playingAfterBodySpace = api.getState().playing;
 
           return {
             nonZero,
@@ -115,10 +145,17 @@ def _check_dogfight(cdp: _CDPSession, origin: str, label: str, width: int, heigh
             afterShot,
             mapView,
             rallyState,
+            famDs4,
+            famPsGeneric,
+            famStd,
+            unhandledRejections,
             ps4Connected,
             ps4Started,
             ps4Flight,
             ps4Actions,
+            playingAfterFocusedBtnSpace,
+            playingAfterRepeatSpace,
+            playingAfterBodySpace,
             scrollWidth: document.documentElement.scrollWidth,
             innerWidth: window.innerWidth,
           };
@@ -133,12 +170,18 @@ def _check_dogfight(cdp: _CDPSession, origin: str, label: str, width: int, heigh
     assert len(res["rallyState"]["gateScores"][0]) >= 1 and res["rallyState"]["points"][0] > 0, (
         f"[{label}] Air Rally Gate 1 did not score: {res['rallyState']}"
     )
-    assert res["ps4Connected"]["gamepadConnected"] and res["ps4Connected"]["gamepadIsPlayStation"], res["ps4Connected"]
-    assert "PS4 DualShock 4" in res["ps4Connected"]["gamepadLabel"], res["ps4Connected"]
-    assert res["ps4Started"] is True, "PS4 Options button did not start match"
+    assert res["famDs4"] == "playstation_ds4_id", res
+    assert res["famPsGeneric"] == "playstation_family", res
+    assert res["famStd"] == "standard_gamepad", res
+    assert res["unhandledRejections"] == 0, f"[{label}] Unhandled rejection from playEffect: {res}"
+    assert res["ps4Connected"]["gamepadConnected"] and res["ps4Connected"]["gamepadFamily"] == "playstation_ds4_id", res["ps4Connected"]
+    assert res["ps4Started"] is True, "Options button did not start match"
     assert res["ps4Flight"]["pilotBankDeg"] > 10.0 and res["ps4Flight"]["pilotPitchDeg"] > 4.0, res["ps4Flight"]
     assert res["ps4Flight"]["throttle"] > 55 and res["ps4Flight"]["shotsCount"] == 1, res["ps4Flight"]
     assert res["ps4Actions"]["shieldActive"][0] is True and res["ps4Actions"]["view"] == "map", res["ps4Actions"]
+    assert res["playingAfterFocusedBtnSpace"] is True, "Focused button Space must not hijack pause"
+    assert res["playingAfterRepeatSpace"] is True, "Repeated Space must not toggle pause"
+    assert res["playingAfterBodySpace"] is False, "Non-repeat Space on body must pause"
     assert res["scrollWidth"] <= res["innerWidth"] + 1, (
         f"[{label}] Dogfight horizontal overflow: {res['scrollWidth']} > {res['innerWidth']}"
     )
