@@ -62,7 +62,11 @@
   const msgEl = $("ad-msg");
   const rangeEl = $("ad-range-readout");
   const helpEl = $("ad-help");
+  const gpPillEl = $("ad-gp-pill");
+  const invertYIn = $("ad-invert-y");
   const padButtons = [...document.querySelectorAll("[data-key]")];
+  const controller = window.S3FlightGamepad ? window.S3FlightGamepad.createController() : null;
+  let lastGpState = null;
 
   // ---- Cartoon tag rocket sprite (exact geometry from arcade_tag_sprite.js) ----
   function makeArcadeTagSprite(accent) {
@@ -160,7 +164,6 @@
   const heldP1 = new Map();
   const heldP2 = new Map();
   const queuedActions = [new Set(), new Set()];
-  let prevGamepadButtons = [false, false];
 
   function paintPadButtons() {
     const down = new Set(heldP1.values());
@@ -219,14 +222,14 @@
     clockSubEl.textContent = duel ? "First to 3 tags" : "3-Gate Air Rally";
     if (sim.mode === "duel-2p") {
       helpEl.firstElementChild.innerHTML =
-        "P1 (Teal): <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>F</kbd> Tag · <kbd>G</kbd> Shield &nbsp;|&nbsp; "
-        + "P2 (Amber): <kbd>Arrows</kbd> · <kbd>Enter</kbd> Tag · <kbd>Shift</kbd> Shield &nbsp;|&nbsp; <kbd>V</kbd> View · <kbd>Space</kbd> Pause";
+        "P1 (Teal): <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <strong>PS4</strong> · <kbd>F</kbd>/<strong>×</strong> Tag · <kbd>G</kbd>/<strong>○</strong> Shield &nbsp;|&nbsp; "
+        + "P2 (Amber): <kbd>Arrows</kbd> · <kbd>Enter</kbd> Tag · <kbd>Shift</kbd> Shield &nbsp;|&nbsp; <kbd>V</kbd>/<strong>□</strong> View";
     } else if (duel) {
       helpEl.firstElementChild.innerHTML =
-        "Fly: <kbd>Arrows</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · Tag (&le;300 m): <kbd>F</kbd> · Shield (1.5 s): <kbd>G</kbd> · View: <kbd>V</kbd> · Pause: <kbd>Space</kbd> · Rematch: <kbd>R</kbd> · Gamepad (A/× Tag, B/○ Shield)";
+        "Fly: <kbd>Arrows</kbd>/<kbd>WASD</kbd>/<strong>PS4 L-Stick</strong> · Tag: <kbd>F</kbd>/<strong>×</strong> · Shield: <kbd>G</kbd>/<strong>○</strong> · Throttle: <strong>R2/L2</strong> · View: <kbd>V</kbd>/<strong>□</strong> · Pause: <kbd>Space</kbd>/<strong>Options</strong> · Rematch: <kbd>R</kbd>/<strong>Share</strong>";
     } else {
       helpEl.firstElementChild.innerHTML =
-        "Air Rally: <kbd>Arrows</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · Match each gate height (610, 620, 600 m) &amp; lane centre · <kbd>V</kbd> View · <kbd>Space</kbd> Pause · <kbd>R</kbd> Rematch";
+        "Air Rally: <kbd>Arrows</kbd>/<kbd>WASD</kbd>/<strong>PS4 L-Stick</strong> · Throttle: <strong>R2/L2</strong> or <strong>D-Pad</strong> · Gates: 610, 620, 600 m · View: <kbd>V</kbd>/<strong>□</strong> · Pause: <strong>Options</strong>";
     }
   }
 
@@ -340,33 +343,51 @@
     return pressed;
   }
 
-  function pollGamepad() {
-    if (!navigator.getGamepads) return null;
-    const pads = navigator.getGamepads();
-    for (const gp of pads) {
-      if (!gp) continue;
-      const axX = Math.abs(gp.axes[0] || 0) > 0.12 ? gp.axes[0] : 0;
-      const axY = Math.abs(gp.axes[1] || 0) > 0.12 ? gp.axes[1] : 0;
-      const tagNow = Boolean(gp.buttons[0] && gp.buttons[0].pressed);
-      const shieldNow = Boolean(gp.buttons[1] && gp.buttons[1].pressed);
-      // Edge-triggered actions (matching S3_SURVEY_FLIGHT_LAB.md)
-      if (tagNow && !prevGamepadButtons[0] && sim.playing && isDuelMode()) {
-        queuedActions[0].add("launch");
-      }
-      if (shieldNow && !prevGamepadButtons[1] && sim.playing && isDuelMode()) {
-        queuedActions[0].add("shield");
-      }
-      prevGamepadButtons = [tagNow, shieldNow];
-      return { bank: axX, pitch: -axY };
+  function pollGamepad(dt) {
+    if (!controller) return null;
+    const gp = controller.poll();
+    lastGpState = gp;
+    if (gpPillEl) {
+      gpPillEl.textContent = gp.label;
+      gpPillEl.classList.toggle("connected", gp.connected);
     }
-    return null;
+    if (!gp.connected) return null;
+
+    // Menu/global PS4 actions work even while paused or finished
+    if (gp.pressed.options) {
+      if (sim.done) resetMatch(true);
+      else sim.playing = !sim.playing;
+    }
+    if (gp.pressed.share) {
+      resetMatch(true);
+    }
+    if (gp.pressed.square) {
+      sim.view = sim.view === "chase" ? "map" : "chase";
+      viewSel.value = sim.view;
+    }
+    // Moving left stick or pressing Cross while idle starts the match seamlessly
+    if (!sim.playing && !sim.done && (gp.pressed.cross || Math.abs(gp.bank) > 0.25 || Math.abs(gp.pitch) > 0.25)) {
+      sim.playing = true;
+    }
+    if (sim.playing && isDuelMode()) {
+      if (gp.pressed.cross) queuedActions[0].add("launch");
+      if (gp.pressed.circle) queuedActions[0].add("shield");
+    }
+    // Analog R2/L2 triggers and D-Pad Up/Down / L1/R1 adjust throttle smoothly
+    const thrRate = (gp.r2 - gp.l2) * 55 + gp.throttleStep * 36;
+    if (sim.playing && Math.abs(thrRate) > 0.1) {
+      const nextThr = clamp(Number(throttleIn.value) + thrRate * (dt || 0.016), 15, 100);
+      throttleIn.value = String(Math.round(nextThr));
+      throttleOut.textContent = `${throttleIn.value}%`;
+    }
+    return gp;
   }
 
   function readHumanCommand(seat, gpInput) {
     const down = new Set((seat === 0 ? heldP1 : heldP2).values());
     let bank = (down.has("right") ? 1 : 0) - (down.has("left") ? 1 : 0);
     let pitch = (down.has("up") ? 1 : 0) - (down.has("down") ? 1 : 0);
-    if (seat === 0 && gpInput) {
+    if (seat === 0 && gpInput && gpInput.connected) {
       if (Math.abs(gpInput.bank) > Math.abs(bank)) bank = gpInput.bank;
       if (Math.abs(gpInput.pitch) > Math.abs(pitch)) pitch = gpInput.pitch;
     }
@@ -375,11 +396,11 @@
   }
 
   // ---- Core Simulation Tick (deterministic, callable from tests) ----
-  function stepSim(dt) {
+  function stepSim(dt, gpOverride) {
     if (!sim.playing || sim.done) return;
     sim.timeS += dt;
 
-    const gp = pollGamepad();
+    const gp = gpOverride !== undefined ? gpOverride : pollGamepad(dt);
     const cmd0 = readHumanCommand(0, gp);
     const cmd1 = sim.mode === "duel-2p"
       ? readHumanCommand(1, null)
@@ -410,12 +431,14 @@
           sim.shieldUntil[seat] = sim.timeS + SHIELD_DURATION_S;
           sim.shieldReady[seat] = sim.timeS + SHIELD_COOLDOWN_S;
           sim.message = `${sim.names[seat]} raised shield!`;
+          if (seat === 0 && controller) controller.rumble(90, 0.25, 0.15);
         }
         if (acts[seat].has("launch") && sim.timeS >= sim.launchReady[seat] && sim.closeEnough) {
           if (!sim.shots.some((s) => s.seat === seat)) {
             sim.shots.push({ seat, startedAt: sim.timeS });
             sim.launchReady[seat] = sim.timeS + TAG_COOLDOWN_S;
             sim.message = `${sim.names[seat]} launched a tag!`;
+            if (seat === 0 && controller) controller.rumble(110, 0.45, 0.2);
           }
         }
       }
@@ -431,6 +454,7 @@
         } else if (sim.timeS < sim.shieldUntil[defender]) {
           sim.message = `${sim.names[defender]} blocked the tag!`;
           sim.bursts.push({ north: defPos.north, east: defPos.east, alt: defPos.alt, color: "#7be6ff", t: 0, maxT: 0.6 });
+          if (controller) controller.rumble(140, 0.35, 0.35);
         } else {
           sim.points[shot.seat] += 1;
           sim.message = `${sim.names[shot.seat]} tagged ${sim.names[defender]}!`;
@@ -442,6 +466,7 @@
             t: 0,
             maxT: 0.75
           });
+          if (controller) controller.rumble(220, 0.65, 0.55);
         }
       }
 
@@ -1162,14 +1187,19 @@
   throttleIn.addEventListener("input", () => {
     throttleOut.textContent = `${throttleIn.value}%`;
   });
+  if (invertYIn && controller) {
+    invertYIn.addEventListener("change", () => controller.setInvertPitch(invertYIn.checked));
+  }
 
   // ---- Animation Loop ----
   let lastTs = performance.now();
   function loop(now) {
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
     lastTs = now;
+    // Always poll gamepad so Options/Cross/Share work even while paused or finished
+    const gp = pollGamepad(dt);
     if (sim.playing && !sim.done) {
-      stepSim(dt);
+      stepSim(dt, gp);
     }
     syncHud();
     renderFrame();
@@ -1191,6 +1221,12 @@
       shotsCount: sim.shots.length,
       shieldActive: [sim.timeS < sim.shieldUntil[0], sim.timeS < sim.shieldUntil[1]],
       gateScores: sim.gateScores.map((s) => s.slice()),
+      throttle: Number(throttleIn.value),
+      pilotBankDeg: +sim.pilots[0].bankDeg.toFixed(2),
+      pilotPitchDeg: +sim.pilots[0].pitchDeg.toFixed(2),
+      gamepadConnected: Boolean(lastGpState && lastGpState.connected),
+      gamepadIsPlayStation: Boolean(lastGpState && lastGpState.isPlayStation),
+      gamepadLabel: lastGpState ? lastGpState.label : "",
       message: sim.message,
       result: sim.result
     }),
@@ -1200,7 +1236,8 @@
     reset: (autoStart) => resetMatch(autoStart),
     fireTag: (seat = 0) => { queuedActions[seat].add("launch"); },
     raiseShield: (seat = 0) => { queuedActions[seat].add("shield"); },
-    stepSim: (dt) => { stepSim(dt); syncHud(); renderFrame(); }
+    pollGamepadNow: (dt = 0.05) => { const gp = pollGamepad(dt); syncHud(); return gp; },
+    stepSim: (dt) => { const gp = pollGamepad(dt); stepSim(dt, gp); syncHud(); renderFrame(); }
   });
 
   resetMatch(false);

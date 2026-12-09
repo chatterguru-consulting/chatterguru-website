@@ -89,6 +89,30 @@ body.embed-mode .ad-shell {
   min-height: 34px;
 }
 .ad-toolbar input[type="text"] { width: 118px; }
+.ad-gp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  background: #0c1927;
+  border: 1px solid #2b4863;
+  white-space: nowrap;
+}
+.ad-gp-pill.connected {
+  color: #d6ffe6;
+  border-color: var(--ok);
+  background: rgba(91, 224, 149, 0.14);
+}
+.ad-invert-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
 
 .ad-btn {
   font: inherit;

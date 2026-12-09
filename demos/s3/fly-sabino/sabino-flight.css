@@ -252,6 +252,32 @@ footer.meta {
 
 footer.meta code { color: var(--text); }
 
+.gp-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  background: #0b1622;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.gp-pill.connected {
+  color: #d6ffe6;
+  border-color: #5be095;
+  background: rgba(91, 224, 149, 0.14);
+}
+.invert-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
 @media (max-width: 720px) {
   main { padding: 8px; }
   .viewport { height: 50vh; min-height: 300px; }

@@ -7,9 +7,10 @@
   <meta name="description" content="Fly a synthetic research aircraft over real USGS 3DEP Sabino Canyon terrain in 3D with four camera modes, a glass primary flight display, guided canyon flyby, and illustrative EO/MWIR/LWIR/Range surface views.">
   <link rel="icon" href="../../../favicon.ico">
   <link rel="stylesheet" href="../vendor/cesium-1.119.0/Widgets/widgets.css">
-  <link rel="stylesheet" href="sabino-flight.css?v=2026-12-08">
+  <link rel="stylesheet" href="sabino-flight.css?v=2026-12-09">
   <script defer src="../vendor/cesium-1.119.0/Cesium.js"></script>
-  <script defer src="sabino-flight.js?v=2026-12-08"></script>
+  <script defer src="../../../assets/s3-gamepad.js"></script>
+  <script defer src="sabino-flight.js?v=2026-12-09"></script>
 </head>
 <body>
   <header class="topbar">
@@ -43,6 +44,8 @@
           </select>
         </label>
         <button id="btn-pfd" type="button" aria-pressed="true" aria-controls="pfdWrap">Glass PFD</button>
+        <span class="gp-pill" id="gpStatus" role="status" title="Connect a PS4 DualShock 4 via USB or Bluetooth, then press any button">PS4 / Gamepad: press any button</span>
+        <label class="invert-label"><input id="invertY" type="checkbox"> Invert Y</label>
       </div>
     </section>
 
@@ -76,7 +79,7 @@
     </section>
 
     <section class="pilot-pad" id="pilotPad" hidden aria-label="Manual pilot controls">
-      <p class="keys">Manual pilot: Arrow keys bank/pitch · Q/E rudder · W/S throttle · Esc pauses (automatic 45 m AGL canyon floor guard).</p>
+      <p class="keys">Manual pilot: Arrow keys / PS4 Left Stick bank &amp; pitch · Q/E or L2/R2 rudder · W/S or D-Pad throttle · △ Camera · ○ Surface · □ PFD · Options Play/Pause (automatic 45 m AGL canyon floor guard).</p>
       <button type="button" data-intent="left">Bank L</button>
       <button type="button" data-intent="right">Bank R</button>
       <button type="button" data-intent="up">Pitch Up</button>

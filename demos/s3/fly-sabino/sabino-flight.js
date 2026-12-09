@@ -444,11 +444,68 @@
       if (!pfdWrap.hidden) drawPfd(cur);
     }
 
-    function stepPilot(dt) {
+    const controller = window.S3FlightGamepad ? window.S3FlightGamepad.createController() : null;
+    const CAM_ORDER = ["chase", "cockpit", "orbit", "topdown"];
+    const SURF_ORDER = ["eo", "mwir", "lwir", "range"];
+    let lastGp = null;
+
+    function handleGamepadButtons(gp) {
+      if (!gp || !gp.connected) return;
+      if (gp.pressed.options) {
+        $("btn-play").click();
+      }
+      if (gp.pressed.share) {
+        $("btn-reset").click();
+      }
+      if (gp.pressed.triangle) {
+        const nextCam = CAM_ORDER[(CAM_ORDER.indexOf(cameraMode) + 1) % CAM_ORDER.length];
+        cameraMode = nextCam;
+        $("sel-camera").value = nextCam;
+        renderState(true);
+      }
+      if (gp.pressed.circle) {
+        const nextSurf = SURF_ORDER[(SURF_ORDER.indexOf(activeSurface) + 1) % SURF_ORDER.length];
+        $("sel-surface").value = nextSurf;
+        applySurface(nextSurf);
+      }
+      if (gp.pressed.square) {
+        $("btn-pfd").click();
+      }
+      if (gp.pressed.l1) {
+        $("btn-mark").click();
+      }
+      if (gp.pressed.r1 && !$("btn-recall").disabled) {
+        $("btn-recall").click();
+      }
+      // Cross (x) switches directly into Manual Pilot & starts flying
+      if (gp.pressed.cross) {
+        if (flightMode !== "pilot") setMode("pilot");
+        if (!playing) setPlaying(true);
+      }
+    }
+
+    function pollGamepadState() {
+      if (!controller) return null;
+      const gp = controller.poll();
+      lastGp = gp;
+      const pill = $("gpStatus");
+      if (pill) {
+        pill.textContent = gp.label;
+        pill.classList.toggle("connected", gp.connected);
+      }
+      handleGamepadButtons(gp);
+      return gp;
+    }
+
+    function stepPilot(dt, gp) {
       const intents = new Set(held.values());
       const ax = (p, n) => Number(intents.has(p)) - Number(intents.has(n));
       const thrEl = $("throttle");
-      const dThr = ax("faster", "slower");
+      let dThr = ax("faster", "slower");
+      if (gp && gp.connected && dThr === 0) {
+        const dpadThr = (gp.held.dpadUp ? 1 : 0) - (gp.held.dpadDown ? 1 : 0);
+        if (dpadThr !== 0) dThr = dpadThr;
+      }
       if (dThr !== 0) {
         thrEl.value = String(Math.max(20, Math.min(100, Number(thrEl.value) + dThr * 30 * dt)));
         $("powerOut").textContent = `${Math.round(Number(thrEl.value))}%`;
@@ -456,9 +513,14 @@
       const targetSpd = 45 + (Number(thrEl.value) / 100) * 95;
       cur.spd += (targetSpd - cur.spd) * Math.min(1, dt * 1.8);
 
-      const rollCmd = ax("right", "left");
-      const pitchCmd = ax("up", "down");
-      const yawCmd = ax("yawRight", "yawLeft");
+      let rollCmd = ax("right", "left");
+      let pitchCmd = ax("up", "down");
+      let yawCmd = ax("yawRight", "yawLeft");
+      if (gp && gp.connected) {
+        if (Math.abs(gp.bank) > Math.abs(rollCmd)) rollCmd = gp.bank;
+        if (Math.abs(gp.pitch) > Math.abs(pitchCmd)) pitchCmd = gp.pitch;
+        if (Math.abs(gp.rudder) > Math.abs(yawCmd)) yawCmd = gp.rudder;
+      }
       cur.bank = Math.max(-35, Math.min(35, cur.bank + (rollCmd * 32 - cur.bank * (rollCmd === 0 ? 1.5 : 0)) * dt));
       cur.pitch = Math.max(-20, Math.min(22, cur.pitch + (pitchCmd * 22 - cur.pitch * (pitchCmd === 0 ? 1.2 : 0)) * dt));
 
@@ -509,7 +571,7 @@
           bank: lerp(a.bank, b.bank, frac),
         };
       } else {
-        stepPilot(dt);
+        stepPilot(dt, lastGp);
       }
       renderState(false);
       rafId = requestAnimationFrame(loop);
@@ -593,6 +655,16 @@
       renderState(false);
     };
     $("throttle").oninput = (e) => { $("powerOut").textContent = `${e.target.value}%`; };
+    if ($("invertY") && controller) {
+      $("invertY").onchange = (e) => controller.setInvertPitch(e.target.checked);
+    }
+
+    // Idle & active PS4 gamepad poll so Options / Cross / Triangle work even while paused
+    function idleGamepadLoop() {
+      pollGamepadState();
+      requestAnimationFrame(idleGamepadLoop);
+    }
+    requestAnimationFrame(idleGamepadLoop);
 
     const keyMap = {
       ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down",
@@ -625,11 +697,18 @@
         cameraMode,
         activeSurface,
         pfdVisible: !pfdWrap.hidden,
+        playing,
         timeS: cur.t,
         aglM: Math.max(0, cur.z - cur.g),
+        bankDeg: cur.bank,
+        pitchDeg: cur.pitch,
         hasMark: Boolean(markedState),
         terrainReady: Boolean(terrainPrimitive),
+        gamepadConnected: Boolean(lastGp && lastGp.connected),
+        gamepadIsPlayStation: Boolean(lastGp && lastGp.isPlayStation),
+        gamepadLabel: lastGp ? lastGp.label : "",
       }),
+      pollGamepadNow: () => pollGamepadState(),
     };
 
     applySurface("eo");

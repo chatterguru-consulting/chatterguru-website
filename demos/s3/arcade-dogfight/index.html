@@ -37,6 +37,8 @@
       </label>
       <button class="ad-btn primary" id="ad-start" type="button">Start Match</button>
       <button class="ad-btn" id="ad-reset" type="button">Rematch</button>
+      <span class="ad-gp-pill" id="ad-gp-pill" role="status" title="Connect a PS4 DualShock 4 or standard gamepad via USB or Bluetooth, then press any button">PS4 / Gamepad: press any button</span>
+      <label class="ad-invert-label"><input id="ad-invert-y" type="checkbox"> Invert Y</label>
     </section>
 
     <section class="ad-scoreboard" aria-label="Scoreboard" aria-live="polite">
@@ -92,11 +94,12 @@
     </section>
 
     <p class="ad-help" id="ad-help">
-      <span>Fly: <kbd>Arrows</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · Tag (&le;300 m): <kbd>F</kbd> · Shield (1.5 s): <kbd>G</kbd> · View: <kbd>V</kbd> · Pause: <kbd>Space</kbd> · Rematch: <kbd>R</kbd> · Gamepad supported (A/× Tag, B/○ Shield)</span>
-      <span>Civilian arcade game (non-weaponized tag &amp; gate rules matching S³ Desktop Survey Flight Lab · zero external requests)</span>
+      <span>Fly: <kbd>Arrows</kbd> / <kbd>WASD</kbd> / <strong>PS4 Left Stick</strong> · Tag: <kbd>F</kbd> / <strong>×</strong> · Shield: <kbd>G</kbd> / <strong>○</strong> · Throttle: <strong>R2/L2</strong> or <strong>D-Pad</strong> · View: <kbd>V</kbd> / <strong>□</strong> · Pause: <kbd>Space</kbd> / <strong>Options</strong></span>
+      <span>Civilian arcade game (PS4 DualShock 4 USB &amp; Bluetooth ready · zero external requests)</span>
     </p>
   </main>
 
+  <script src="../../../assets/s3-gamepad.js"></script>
   <script src="arcade-dogfight.js"></script>
 </body>
 </html>

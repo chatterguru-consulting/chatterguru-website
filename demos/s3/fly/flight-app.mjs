@@ -5,6 +5,8 @@ const items = Object.fromEntries(["watch", "pilot", "play", "reset", "camera", "
   "pilotControls", "throttle", "power", "elapsed", "status", "flightViewport", "airspeed", "altitude",
   "heading", "bank", "pitch"].map(id => [id, field(id)]));
 const renderer = window.surveyFlight;
+const controller = window.S3FlightGamepad ? window.S3FlightGamepad.createController() : null;
+let lastGp = null;
 const replay = scriptedReplay();
 const held = new Map();
 const keys = {
@@ -74,10 +76,20 @@ function advance() {
   if (current.timeS >= 120) return false;
   const intents = new Set(held.values());
   const axis = (positive, negative) => Number(intents.has(positive)) - Number(intents.has(negative));
-  items.throttle.value = Math.max(0, Math.min(100, items.throttle.valueAsNumber + axis("faster", "slower")));
+  let dThr = axis("faster", "slower");
+  let roll = axis("right", "left");
+  let pitch = axis("up", "down");
+  let rudder = axis("yawRight", "yawLeft");
+  if (lastGp && lastGp.connected) {
+    if (dThr === 0) dThr = (lastGp.held.dpadUp ? 1 : 0) - (lastGp.held.dpadDown ? 1 : 0);
+    if (Math.abs(lastGp.bank) > Math.abs(roll)) roll = lastGp.bank;
+    if (Math.abs(lastGp.pitch) > Math.abs(pitch)) pitch = lastGp.pitch;
+    if (Math.abs(lastGp.rudder) > Math.abs(rudder)) rudder = lastGp.rudder;
+  }
+  items.throttle.value = Math.max(0, Math.min(100, items.throttle.valueAsNumber + dThr));
   const next = stepFlight(current, {
-    throttle: items.throttle.valueAsNumber / 100, aileron: 0.35 * axis("right", "left"),
-    elevator: 0.35 * axis("up", "down"), rudder: 0.35 * axis("yawRight", "yawLeft"),
+    throttle: items.throttle.valueAsNumber / 100, aileron: 0.35 * roll,
+    elevator: 0.35 * pitch, rudder: 0.35 * rudder,
   });
   if (!next) return false;
   current = next;
@@ -150,6 +162,33 @@ for (const button of document.querySelectorAll("[data-intent]")) {
 if (renderer) {
   reset();
   items.play.disabled = items.reset.disabled = false;
+  if (controller) {
+    let wasConnected = false;
+    const pollGp = () => {
+      const gp = controller.poll();
+      lastGp = gp;
+      if (gp.connected && !wasConnected) {
+        wasConnected = true;
+        items.status.textContent = `${gp.label}. Press × to fly, △ for camera, Options to play/pause.`;
+      } else if (!gp.connected && wasConnected) {
+        wasConnected = false;
+      }
+      if (gp.connected) {
+        if (gp.pressed.options) items.play.click();
+        if (gp.pressed.share) items.reset.click();
+        if (gp.pressed.cross) {
+          if (mode !== "pilot") choose("pilot");
+          if (!playing) items.play.click();
+        }
+        if (gp.pressed.triangle) {
+          items.camera.value = items.camera.value === "chase" ? "inspect" : "chase";
+          items.camera.onchange();
+        }
+      }
+      requestAnimationFrame(pollGp);
+    };
+    requestAnimationFrame(pollGp);
+  }
 } else {
   items.status.textContent = "3D could not start. Try a browser with WebGL enabled.";
   items.pilot.disabled = items.watch.disabled = true;

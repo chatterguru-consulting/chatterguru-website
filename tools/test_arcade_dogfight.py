@@ -33,8 +33,15 @@ class ArcadeDogfightAndHomeNavTest(unittest.TestCase):
 
         node = shutil.which("node")
         self.assertIsNotNone(node, "Node.js required to syntax-check arcade-dogfight.js")
-        proc = subprocess.run([node, "--check", str(demo_dir / "arcade-dogfight.js")], capture_output=True, text=True)
-        self.assertEqual(proc.returncode, 0, f"node --check failed: {proc.stderr}")
+        for js_file in (demo_dir / "arcade-dogfight.js", SITE / "assets/s3-gamepad.js"):
+            proc = subprocess.run([node, "--check", str(js_file)], capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, f"node --check failed on {js_file.name}: {proc.stderr}")
+        gp_txt = (SITE / "assets/s3-gamepad.js").read_text(encoding="utf-8")
+        self.assertEqual(PRIVATE_TEXT.findall(gp_txt), [])
+        self.assertEqual(HOUSE_LABEL.findall(gp_txt), [])
+        self.assertEqual(URL_RE.findall(gp_txt), [])
+        wb_html = (SITE / "s3-workbench.html").read_text(encoding="utf-8")
+        self.assertIn('allow="gamepad"', wb_html)
 
         manifest = json.loads((demo_dir / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["schema"], "s3-arcade-dogfight-manifest-v1")

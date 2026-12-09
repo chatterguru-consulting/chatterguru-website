@@ -11,6 +11,7 @@
   <script defer src="../vendor/cesium-1.119.0/Cesium.js"></script>
   <script defer src="flight-terrain.js"></script>
   <script defer src="flight-scene.js"></script>
+  <script defer src="../../../assets/s3-gamepad.js"></script>
   <script type="module" src="flight-app.mjs"></script>
 </head>
 <body>
@@ -55,7 +56,7 @@
         <output id="elapsed">0.0 s</output>
       </div>
       <div id="pilotControls" hidden>
-        <p class="keys">Arrows or numpad steer · Q/E rudder · W/S throttle · Esc pauses</p>
+        <p class="keys">Arrows, numpad, or PS4 Left Stick steer · Q/E or L2/R2 rudder · W/S or D-Pad throttle · △ Camera · Options Play/Pause</p>
         <div class="steering" aria-label="Press and hold to steer">
           <button type="button" data-intent="left">Bank left</button>
           <button type="button" data-intent="up">Nose up</button>
