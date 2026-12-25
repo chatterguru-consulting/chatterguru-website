@@ -1,0 +1,52 @@
+{
+  "schema": "s3-public-package-manifest-v1",
+  "profile": "civilian_satcom",
+  "description": "Civilian satellite downlink lab: orbit, Doppler and ITU-R link margin (L1 Pyodide lane)",
+  "source_repo": "chatterguru-radar-eccm-sandbox",
+  "source_commit": "0e62befd4ec22470debbba8c241505334b21d270",
+  "source_tree_clean": true,
+  "release_status": "candidate-awaiting-owner-release",
+  "release_checks": {
+    "clean_full_commit": "passed",
+    "static_import_allow_list": "passed (static scan; dynamic imports refused)",
+    "private_text_scrub": "passed (paths, emails, house-numbered addresses in packaged files)",
+    "artifact_inspection": "pending (inspect the built wheel, container image and any data)",
+    "dependency_licence_inventory": "pending (licences below are declared, not read from installed versions)",
+    "secret_review": "pending",
+    "owner_release_decision": "pending"
+  },
+  "modules": [
+    "sensor_scenario_studio.environment.weather_atmosphere_physics",
+    "sensor_scenario_studio.satcom.doppler_delay",
+    "sensor_scenario_studio.satcom.link_budget",
+    "sensor_scenario_studio.satcom.link_web_reference",
+    "sensor_scenario_studio.satcom.orbit_geometry",
+    "sensor_scenario_studio.scenario.terrain_elevation",
+    "sensor_scenario_studio.signal.cascade_noise_figure"
+  ],
+  "third_party_dependencies": {
+    "numpy": {
+      "declared_license": "BSD-3-Clause"
+    },
+    "pyproj": {
+      "declared_license": "MIT"
+    }
+  },
+  "file_sha256": {
+    "pyproject.toml": "b0b0cab3eeddd7fd87da37b5e252aa5363080ce446cd56ec8a9cae1e8562825e",
+    "src/sensor_scenario_studio/__init__.py": "dbd6b1f20cfb63cb1f136aa669f0925aade499cbe288110162e76b4de22b0114",
+    "src/sensor_scenario_studio/environment/__init__.py": "dbd6b1f20cfb63cb1f136aa669f0925aade499cbe288110162e76b4de22b0114",
+    "src/sensor_scenario_studio/environment/weather_atmosphere_physics.py": "a4ef3644e57f91d27afc0ba09d2a5fd8e3bb8d70b7a251a9a92a881ffd2b450f",
+    "src/sensor_scenario_studio/satcom/__init__.py": "dbd6b1f20cfb63cb1f136aa669f0925aade499cbe288110162e76b4de22b0114",
+    "src/sensor_scenario_studio/satcom/doppler_delay.py": "cafa0f85b85c560452de7a38a7d184745073e789c4c4ee1527b207fedeefec44",
+    "src/sensor_scenario_studio/satcom/link_budget.py": "3c62209384045430407f5e84afa531399706ff3f0471ec5b610cd211c752ad56",
+    "src/sensor_scenario_studio/satcom/link_web_reference.py": "106880c3d4fc59cb7c53f46d9cac6e013fe296718dbeccedd384bd8a5db22663",
+    "src/sensor_scenario_studio/satcom/orbit_geometry.py": "a5c1c9af4bd3035f9b41ca1651f301ab54c18b94c4624dbb0829ebe51b5e4866",
+    "src/sensor_scenario_studio/scenario/__init__.py": "dbd6b1f20cfb63cb1f136aa669f0925aade499cbe288110162e76b4de22b0114",
+    "src/sensor_scenario_studio/scenario/terrain_elevation.py": "4d82ccf06adede690988b113fdd2759591a96e14fa4b572be8187c9e411d9726",
+    "src/sensor_scenario_studio/signal/__init__.py": "dbd6b1f20cfb63cb1f136aa669f0925aade499cbe288110162e76b4de22b0114",
+    "src/sensor_scenario_studio/signal/cascade_noise_figure.py": "ac3179d5cf1551a5e5c8da9737ee25fc4fd1a2f12b11ba0c4d39150ffa33706f",
+    "verify_package.py": "34ed6b194abe1fbc2f22079f0e7206595a8ea69a499b1f0e73458bc8c98ff718"
+  },
+  "package_sha256": "68c1022113507db4e882fb1fc608c9d3dd379415015dc909f712ff21f3158e1e"
+}
