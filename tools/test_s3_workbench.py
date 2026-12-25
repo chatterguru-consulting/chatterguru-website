@@ -14,6 +14,11 @@ SITE = Path(__file__).resolve().parents[1]
 URL_RE = re.compile(r"https?://[^\"'\s<>)]+")
 
 
+def served_name(rel):
+    """Package path on the website: GitHub Pages drops names starting with "_", so __init__.py is init.py."""
+    return re.sub(r"__init__\.py$", "init.py", rel)
+
+
 class S3WorkbenchShellTest(unittest.TestCase):
     def test_workbench_html_pwa_accessibility_and_privacy(self):
         page = SITE / "s3-workbench.html"
@@ -122,9 +127,16 @@ class S3WorkbenchShellTest(unittest.TestCase):
         for rel, exp_sha in manifest["file_sha256"].items():
             if not rel.startswith("src/"):
                 continue
-            actual_file = py_dir / "pkg" / rel[4:]
+            actual_file = py_dir / "pkg" / served_name(rel[4:])
             self.assertTrue(actual_file.is_file(), f"Missing packaged Python file: {actual_file}")
             self.assertEqual(hashlib.sha256(actual_file.read_bytes()).hexdigest(), exp_sha)
+
+
+    def test_no_lab_depends_on_a_file_the_host_will_not_publish(self):
+        for lab in sorted((SITE / "demos/s3").glob("*-pyodide")):
+            hidden = [p.relative_to(SITE).as_posix() for p in lab.rglob("*")
+                      if p.name.startswith(("_", ".")) and "__pycache__" not in p.parts]
+            self.assertEqual(hidden, [], "GitHub Pages (Jekyll) will answer 404 for these")
 
 
 if __name__ == "__main__":

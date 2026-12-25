@@ -153,7 +153,8 @@ async function initPyodide() {{
   pyodide.FS.mkdirTree("/src/eccm_sandbox/comms");
   for (const relPath of Object.keys(pkgManifest.file_sha256)) {{
     if (!relPath.startsWith("src/")) continue;
-    const subPath = relPath.slice(4); // eccm_sandbox/...
+    // The website host drops names starting with "_", so __init__.py is stored as init.py.
+    const subPath = relPath.slice(4).replace(/__init__\\.py$/, "init.py");
     const r = await fetch(`./pkg/${{subPath}}`);
     if (!r.ok) throw new Error(`Failed to fetch ${{subPath}} (HTTP ${{r.status}})`);
     const bytes = new Uint8Array(await r.arrayBuffer());
@@ -790,6 +791,8 @@ def main() -> int:
         pkg_dest.mkdir(parents=True, exist_ok=True)
         shutil.copy2(manifest_path, pkg_dest / "package_manifest.json")
         shutil.copytree(pkg_stage / "src" / "eccm_sandbox", pkg_dest / "eccm_sandbox")
+        for init in list(pkg_dest.rglob("__init__.py")):
+            init.rename(init.with_name("init.py"))  # GitHub Pages does not publish names starting with "_"
 
         worker_path = args.out_dir / "worker.js"
         worker_path.write_text(WORKER_JS, encoding="utf-8", newline="\n")
