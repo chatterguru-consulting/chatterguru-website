@@ -130,7 +130,8 @@ async function initPyodide() {
   pyodide.FS.mkdirTree("/src/eccm_sandbox/comms");
   for (const relPath of Object.keys(pkgManifest.file_sha256)) {
     if (!relPath.startsWith("src/")) continue;
-    const subPath = relPath.slice(4); // eccm_sandbox/...
+    // The website host drops names starting with "_", so __init__.py is stored as init.py.
+    const subPath = relPath.slice(4).replace(/__init__\.py$/, "init.py");
     const r = await fetch(`./pkg/${subPath}`);
     if (!r.ok) throw new Error(`Failed to fetch ${subPath} (HTTP ${r.status})`);
     const bytes = new Uint8Array(await r.arrayBuffer());
