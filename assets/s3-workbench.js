@@ -165,6 +165,20 @@
           receiptUrl: "demos/s3/comms-satcom/manifest.json",
           extraLinks: [{ label: "Export manifest (JSON)", href: "demos/s3/comms-satcom/manifest.json" }],
           example: { model: "satcom.gso_coordination", params: { mask: "S.580", dish_diameter_m: 2.4, frequency_ghz: 12.0, slot_sep_deg: 2.0 } }
+        },
+        {
+          id: "satcom-live",
+          label: "4. Live Satellite Link Lab (Python)",
+          src: "demos/s3/satlink-pyodide/index.html?embed=1",
+          standalone: "demos/s3/satlink-pyodide/index.html",
+          guide: "s3-comms-satcom-guide.html#atmosphere",
+          model: "satcom.link_web_reference",
+          modelVersion: "civilian_satcom (Pyodide 0.27.5)",
+          lane: "Browser Python Web Worker (L1 opt-in)",
+          validity: "Change the orbit, frequency, dish and rain; the allow-listed civilian Python models run live on your device after opt-in (~12 MB Pyodide + NumPy download; SHA-256 verified). Fictional satellite and station, fixed synthetic climate, 1 to 50 GHz.",
+          receiptUrl: "demos/s3/satlink-pyodide/pkg/package_manifest.json",
+          extraLinks: [{ label: "Package manifest (JSON)", href: "demos/s3/satlink-pyodide/pkg/package_manifest.json" }],
+          example: { model: "satcom.link_web_reference", params: { orbit: "circular", altitude_km: 550, inclination_deg: 53, frequency_ghz: 20, dish_m: 0.6, rain_mm_h: 42, exceedance_pct: 0.1 } }
         }
       ]
     }

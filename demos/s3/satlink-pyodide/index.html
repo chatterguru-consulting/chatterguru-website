@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Satellite Link Lab: live Python in your browser | Chatterguru S³</title>
+<meta name="description" content="Change a satellite's orbit, frequency and dish size and see the link margin in clear sky and rain, computed live by Python running in your own browser.">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b1420; --panel: #101d2e; --card: #142438; --plot: #09111b; --line: #274059;
+  --text: #e8f0f6; --muted: #9ab0c4; --accent: #7fd3cf;
+  --clear: #3987e5; --rain: #d95926; --good: #58d68d; --bad: #f28b82;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--accent); }
+.topbar { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.embed .topbar { display: none; }
+main { max-width: 1240px; margin: 0 auto; padding: 18px 16px 32px; }
+h1 { font-size: 24px; line-height: 1.25; margin: 0 0 6px; }
+h2 { font-size: 15px; margin: 0; }
+p { margin: 0 0 10px; max-width: 72ch; }
+.muted { color: var(--muted); font-size: 13px; }
+button { font: inherit; font-weight: 600; min-height: 42px; padding: 8px 16px; border-radius: 7px; border: 1px solid #355473; background: #172b42; color: var(--text); cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #062026; }
+button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 2px solid #f2c14e; outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+#status { margin: 12px 0 16px; min-height: 1.5em; font-size: 14px; color: var(--muted); }
+#status.bad { color: var(--bad); }
+.layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
+fieldset { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; }
+legend { padding: 0; font-weight: 600; margin-bottom: 4px; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; margin-top: 8px; font-size: 13px; }
+.field output { font-variant-numeric: tabular-nums; }
+.field input { grid-column: 1 / -1; width: 100%; height: 28px; margin: 0; accent-color: var(--accent); }
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 20px; margin-bottom: 16px; }
+.figures dt { color: var(--muted); font-size: 13px; }
+.figures dd { margin: 0; font-size: 24px; font-weight: 650; }
+.figures dd small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.charts { display: grid; gap: 16px; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); }
+.key i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.plot { position: relative; height: 270px; margin-top: 8px; }
+.pair .plot { height: 200px; }
+.plot svg { display: block; width: 100%; height: 100%; background: var(--plot); border-radius: 6px; }
+.plot text { fill: var(--muted); font-size: 12px; }
+.plot text.end { fill: var(--text); }
+.tip { position: absolute; top: 8px; pointer-events: none; background: #1b3049; border: 1px solid #355473; border-radius: 6px; padding: 5px 9px; font-size: 13px; white-space: pre; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 8px; }
+th, td { text-align: right; padding: 5px 8px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; }
+th:first-child { text-align: left; font-weight: 400; white-space: normal; }
+thead th { border-top: 0; color: var(--muted); font-weight: 600; }
+tr.total th, tr.total td { font-weight: 700; }
+details { margin-top: 16px; }
+summary { cursor: pointer; min-height: 32px; }
+.stale { opacity: .5; }
+[hidden] { display: none !important; }
+code { overflow-wrap: anywhere; }
+#mini { display: none; }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  #mini { display: block; position: sticky; top: 0; z-index: 2; margin: 0 -16px 12px; padding: 9px 16px; background: #1b3049; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+}
+</style>
+</head>
+<body>
+<nav class="topbar">
+  <a href="../../../s3-workbench.html#satcom/satcom-live">S³ Web Workbench</a>
+  <a href="../../../s3-comms-satcom-guide.html#atmosphere">Guide to these models</a>
+</nav>
+<main>
+  <h1>Satellite Link Lab</h1>
+  <p>Will the signal get through? Change the orbit, frequency and dish, and see how much signal is left to spare in clear sky and in rain.</p>
+
+  <section id="intro">
+    <p>The answers come from real Python running in your browser. Starting it downloads about 12 MB from jsDelivr, a public file host. Your settings stay on your device.</p>
+    <div class="row">
+      <button class="primary" id="start" type="button">Start Python (about 12 MB)</button>
+      <a href="../comms-satcom/index.html#link">Or see ready-made results with no download</a>
+    </div>
+  </section>
+  <div id="status" role="status"></div>
+
+  <div id="mini" aria-hidden="true" hidden></div>
+  <div class="layout" id="lab" hidden>
+    <form class="panel" id="controls" aria-label="Satellite link settings">
+      <fieldset>
+        <legend>Start from an example</legend>
+        <div class="row" id="presets">
+          <button type="button" data-preset="leo">Low orbit</button>
+          <button type="button" data-preset="meo">Medium orbit</button>
+          <button type="button" data-preset="geo">Geostationary</button>
+        </div>
+      </fieldset>
+      <fieldset id="f-orbit"><legend>Orbit</legend></fieldset>
+      <fieldset id="f-signal"><legend>Signal</legend></fieldset>
+      <fieldset id="f-ground"><legend>Ground station</legend></fieldset>
+      <fieldset id="f-weather"><legend>Rain</legend></fieldset>
+    </form>
+
+    <div id="results">
+      <dl class="figures" id="figures"></dl>
+      <div class="charts">
+        <section class="panel">
+          <h2 id="margin-title">Link margin during the best pass (dB)</h2>
+          <div class="key"><span><i style="background:var(--clear)"></i>Clear sky</span><span><i style="background:var(--rain)"></i>Rain</span><span>Above 0 dB, the link works</span></div>
+          <div class="plot" id="plot-margin"></div>
+        </section>
+        <div class="pair">
+          <section class="panel"><h2>Angle above the horizon (degrees)</h2><div class="plot" id="plot-elevation"></div></section>
+          <section class="panel" id="doppler-panel"><h2>Doppler shift (kHz)</h2><div class="plot" id="plot-doppler"></div></section>
+        </div>
+        <section class="panel">
+          <h2 id="budget-title">Where the signal goes, at the highest point</h2>
+          <div class="scroll"><table id="budget"><thead><tr><th scope="col">Term</th><th scope="col">Clear sky</th><th scope="col">Rain</th></tr></thead><tbody></tbody></table></div>
+        </section>
+      </div>
+      <details><summary>All chart values</summary><div class="scroll"><table id="values"><thead></thead><tbody></tbody></table></div></details>
+      <details>
+        <summary>Assumptions and source</summary>
+        <ul id="assumptions" class="muted"></ul>
+        <p class="muted">Python: <a href="pkg/src/sensor_scenario_studio/satcom/link_web_reference.py">the lab</a>, <a href="pkg/src/sensor_scenario_studio/satcom/link_budget.py">link budget</a>, <a href="pkg/src/sensor_scenario_studio/satcom/orbit_geometry.py">orbit</a>, <a href="pkg/src/sensor_scenario_studio/satcom/doppler_delay.py">Doppler</a>, <a href="pkg/package_manifest.json">checksums</a>. <span id="identity"></span></p>
+        <button type="button" id="save">Save these results (JSON)</button>
+      </details>
+    </div>
+  </div>
+</main>
+<script src="lab.js"></script>
+</body>
+</html>
