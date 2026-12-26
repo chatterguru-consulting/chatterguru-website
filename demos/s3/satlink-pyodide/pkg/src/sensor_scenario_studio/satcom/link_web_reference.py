@@ -18,7 +18,9 @@ Synthetic, unclassified, educational only (IP_BOUNDARY.md): fictional links and 
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 import math
+import reprlib
 from typing import Any
 
 import numpy as np
@@ -89,21 +91,37 @@ def _r(value: float, ndigits: int = 2) -> float:
     return round(v, ndigits) + 0.0  # no negative zero
 
 
-def check_parameters(params: dict[str, Any]) -> tuple[str, dict[str, float]]:
+def _short(value: Any) -> str:
+    """A bounded repr for error text. Python refuses to print integers beyond 4,300 digits."""
+    try:
+        return reprlib.repr(value)
+    except ValueError:
+        return f"an oversized {type(value).__name__}"
+
+
+def check_parameters(params: Mapping[str, Any]) -> tuple[str, dict[str, float]]:
     """Return ``(orbit, values)`` with defaults filled in; raise ``ValueError`` listing every problem."""
-    problems = [f"unknown parameter {k!r}" for k in sorted(set(params) - set(PARAMETERS) - {"orbit"})]
+    if not isinstance(params, Mapping):
+        raise ValueError(f"parameters must be a mapping of names to values; got {_short(params)}")
+    if not all(isinstance(k, str) for k in params):
+        raise ValueError("parameter names must be text")
+    problems = [f"unknown parameter {_short(k)}" for k in sorted(set(params) - set(PARAMETERS) - {"orbit"})]
     orbit = params.get("orbit", "circular")
-    if orbit not in ORBIT_CHOICES:
-        problems.append(f"orbit must be one of {', '.join(ORBIT_CHOICES)}; got {orbit!r}")
+    if not isinstance(orbit, str) or orbit not in ORBIT_CHOICES:
+        problems.append(f"orbit must be one of {', '.join(ORBIT_CHOICES)}; got {_short(orbit)}")
     values: dict[str, float] = {}
     for name, (default, low, high) in PARAMETERS.items():
         raw = params.get(name, default)
-        if isinstance(raw, bool) or not isinstance(raw, (int, float)) or not math.isfinite(raw):
-            problems.append(f"{name} must be a finite number; got {raw!r}")
-        elif not low <= raw <= high:
-            problems.append(f"{name} must be from {low:g} to {high:g}; got {raw:g}")
+        try:
+            value = float(raw) if isinstance(raw, (int, float)) and not isinstance(raw, bool) else math.nan
+        except OverflowError:  # an integer too large for a float
+            value = math.inf
+        if not math.isfinite(value):
+            problems.append(f"{name} must be a finite number; got {_short(raw)}")
+        elif not low <= value <= high:
+            problems.append(f"{name} must be from {low:g} to {high:g}; got {value:g}")
         else:
-            values[name] = float(raw)
+            values[name] = value
     if problems:
         raise ValueError("; ".join(problems))
     return orbit, values
@@ -144,14 +162,14 @@ def _budget(p: dict[str, float], elevation_deg: float, range_m: float, latitude_
     return out
 
 
-def downlink_sweep(params: dict[str, Any] | None = None) -> dict[str, Any]:
+def downlink_sweep(params: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """Run the lab. Raises ``ValueError`` in plain words for bad inputs or a satellite that is never in view.
 
     ``orbit="circular"``: the highest pass in 24 h, sampled from rise to set (``x`` is seconds from rise).
     ``orbit="geo"``: the same slot seen from stations at each latitude (``x`` is latitude); the summary is for
     the chosen station.
     """
-    orbit, p = check_parameters(dict(params or {}))
+    orbit, p = check_parameters({} if params is None else params)
     mask, lat, f_hz = p["min_elevation_deg"], p["station_lat_deg"], p["frequency_ghz"] * 1e9
     passes = duration = None
     if orbit == "geo":
