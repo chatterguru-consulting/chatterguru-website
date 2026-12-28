@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Send a short message through a simulated 5G-style radio link and follow every step, at three levels of detail. Live Python in your own browser.">
+<title>Signal Journey: follow a message through a 5G-style link | Chatterguru S³</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b1420; --panel: #101d2e; --plot: #09111b; --line: #274059; --edge: #355473;
+  --text: #e8f0f6; --muted: #9ab0c4; --accent: #7fd3cf; --ink: #062026; --good: #58d68d; --bad: #f28b82;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 16px 16px calc(96px + env(safe-area-inset-bottom)); }
+h1 { font-size: 24px; line-height: 1.25; margin: 0 0 6px; }
+h2 { font-size: 18px; line-height: 1.3; margin: 0; }
+h3 { font-size: 14px; margin: 0; color: var(--muted); font-weight: 600; }
+p { margin: 0 0 10px; }
+a { color: var(--accent); }
+.home { font-size: 14px; }
+.home a { display: inline-block; padding: 8px 0; }
+.muted { color: var(--muted); font-size: 14px; }
+button, input, select { font: inherit; color: var(--text); }
+button { font-weight: 600; min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--edge); background: #172b42; cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid #f2c14e; outline-offset: 2px; }
+[hidden] { display: none !important; }
+#status { min-height: 1.5em; font-size: 14px; color: var(--muted); margin: 10px 0; }
+#status.bad { color: var(--bad); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+.stale { opacity: .55; }
+.levels { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px 0; background: var(--bg); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.send { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 4px 0 12px; }
+.send input, select { min-height: 44px; width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--edge); background: var(--plot); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pair button { width: 100%; }
+label { font-size: 14px; }
+.field { margin-top: 14px; }
+.field input[type=range] { width: 100%; height: 36px; margin: 0; accent-color: var(--accent); }
+.field .top { display: flex; justify-content: space-between; font-size: 14px; }
+.tick { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 8px; }
+.tick input { width: 22px; height: 22px; accent-color: var(--accent); }
+summary { cursor: pointer; min-height: 32px; padding: 4px 0; }
+.message { font: 18px/1.7 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; white-space: pre-wrap; margin: 2px 0 12px; }
+.message mark { background: rgba(242, 139, 130, .22); color: var(--text); border-bottom: 2px solid var(--bad); }
+.verdict { font-weight: 650; }
+.verdict::before { display: inline-block; width: 1.4em; }
+.verdict.good::before { content: "✓"; color: var(--good); }
+.verdict.bad::before { content: "✕"; color: var(--bad); }
+.tries { margin: 12px 0 0; }
+.tries button { font-size: 14px; padding: 6px 12px; }
+.steps { display: flex; gap: 4px; margin: 0 0 14px; }
+.steps button { flex: 1; min-width: 0; min-height: 28px; padding: 9px 0; border: 0; background: none; border-radius: 4px; }
+.steps button::before { content: ""; display: block; height: 8px; border-radius: 4px; background: var(--edge); }
+.steps button.skipped::before { background: none; border: 1px dashed var(--edge); }
+.steps button[aria-current]::before { background: var(--accent); }
+.kicker { color: var(--muted); font-size: 14px; margin-bottom: 2px; }
+.flow { margin: 14px 0; }
+.flow .arrow { text-align: center; color: var(--muted); line-height: 1; margin: 8px 0; }
+.view { margin-top: 6px; }
+.view canvas { display: block; width: 100%; background: var(--plot); border-radius: 8px; }
+.view .message { margin: 0; padding: 8px 10px; background: var(--plot); border-radius: 8px; }
+.words p { max-width: 68ch; }
+.words ol { margin: 0 0 10px; padding-left: 22px; }
+.words li { margin-bottom: 6px; }
+dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; margin: 12px 0 0; font-size: 14px; }
+dt { color: var(--muted); }
+dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; background: var(--panel); border-top: 1px solid var(--line); padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); }
+.nav div { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: 96px minmax(0, 1fr) 96px; gap: 10px; align-items: center; text-align: center; font-size: 14px; }
+#step { scroll-margin-top: 66px; }
+@media (min-width: 700px) {
+  .flow { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); gap: 10px; align-items: center; }
+  .flow .arrow { transform: rotate(-90deg); }
+}
+</style>
+</head>
+<body>
+<main>
+  <p class="home"><a href="/s3-studio.html">← Chatterguru S³ Studio</a></p>
+  <h1>Signal Journey</h1>
+  <p id="lead">Send a short message through a simulated 5G-style radio link. See each step, and what goes wrong on the way.</p>
+
+  <section id="intro">
+    <p class="muted">The lesson runs real Python inside your browser. Starting it downloads about 9 MB from jsDelivr, a public file host. Your message stays on your device.</p>
+    <button class="primary" id="start" type="button" disabled>Start the lesson (about 9 MB)</button>
+  </section>
+  <div id="status" role="status"></div>
+
+  <div id="lab" hidden>
+    <div class="levels" id="levels" role="group" aria-label="How much detail">
+      <button type="button" data-level="leadership" aria-pressed="true">Leadership</button>
+      <button type="button" data-level="stem" aria-pressed="false">STEM</button>
+      <button type="button" data-level="sme" aria-pressed="false">SME</button>
+    </div>
+
+    <form class="card" id="controls" autocomplete="off">
+      <label for="text">Your message</label>
+      <div class="send">
+        <input id="text" type="text" maxlength="160" enterkeyhint="send">
+        <button class="primary" type="submit">Send</button>
+      </div>
+      <h3 id="examples-title">Or try an example</h3>
+      <div class="row" id="examples" role="group" aria-labelledby="examples-title" style="margin-top:6px">
+        <button type="button" data-example="plain">No repair</button>
+        <button type="button" data-example="repair">With repair</button>
+        <button type="button" data-example="again">Weak signal</button>
+        <button type="button" data-example="silent">Phone waits its turn</button>
+      </div>
+      <details style="margin-top:12px">
+        <summary>Change the link <span class="muted" id="now"></span></summary>
+        <div class="pair field" id="direction" role="group" aria-label="Who sends">
+          <button type="button" data-uplink="0">To the phone</button>
+          <button type="button" data-uplink="1">From the phone</button>
+        </div>
+        <div class="field">
+          <div class="top"><label for="signal" id="signal-label"></label><output id="signal-out" for="signal"></output></div>
+          <input id="signal" type="range" min="-5" max="30" step="1">
+        </div>
+        <label class="tick"><input id="repair" type="checkbox"> Error repair</label>
+        <div id="repair-only">
+          <div class="field">
+            <div class="top"><label for="tries">Most tries allowed</label><output id="tries-out" for="tries"></output></div>
+            <input id="tries" type="range" min="1" max="4" step="1">
+          </div>
+          <div class="field">
+            <label for="control" id="control-label"></label>
+            <select id="control">
+              <option value="assumed">Taken as given</option>
+              <option value="sent">Send it</option>
+              <option value="withheld">Leave it out</option>
+            </select>
+          </div>
+        </div>
+        <label class="tick" id="spreading-row"><input id="spreading" type="checkbox"> Spread over all tones</label>
+        <div class="field">
+          <label for="modulation">How densely bits are packed</label>
+          <select id="modulation">
+            <option value="QPSK">2 bits per symbol (QPSK)</option>
+            <option value="16QAM">4 bits per symbol (16QAM)</option>
+            <option value="64QAM">6 bits per symbol (64QAM)</option>
+          </select>
+        </div>
+        <button type="button" id="place" style="margin-top:14px">Try different echoes</button>
+      </details>
+    </form>
+
+    <section class="card" id="result" aria-label="Result">
+      <h3>Sent</h3>
+      <div class="message" id="sent"></div>
+      <h3 id="received-title">Received</h3>
+      <div class="message" id="received"></div>
+      <p class="verdict" id="verdict"></p>
+      <p class="muted" id="note"></p>
+      <div class="tries row" id="tries-list" role="group" aria-label="Tries"></div>
+    </section>
+
+    <section class="card" id="step" aria-label="One step of the journey">
+      <div class="steps" id="steps"></div>
+      <p class="kicker" id="kicker"></p>
+      <h2 id="step-title" tabindex="-1"></h2>
+      <div class="flow" id="flow"></div>
+      <div class="words" id="words"></div>
+      <dl id="facts"></dl>
+    </section>
+
+    <p class="muted">Simulated echoes and noise, one antenna and perfect timing. Real networks can behave differently.</p>
+    <details class="muted"><summary>About this run</summary><p id="receipt"></p></details>
+  </div>
+</main>
+<nav class="nav" id="nav" aria-label="Steps" hidden>
+  <div><button type="button" id="back">Back</button><span id="where"></span><button type="button" id="next" class="primary">Next</button></div>
+</nav>
+<script>
+  function missing() { const s = document.getElementById("status"); s.className = "bad"; s.textContent = "Part of this page did not load. Reload it, or check whether a content blocker stopped it."; }
+</script>
+<noscript>This lesson needs JavaScript.</noscript>
+<script src="lab.js" onerror="missing()"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+{
+  "schema": "s3-public-package-manifest-v1",
+  "profile": "civilian_signal_journey",
+  "description": "Civilian 5G-style Signal Journey lesson: one message through a simulated link (L1 Pyodide lane)",
+  "source_repo": "chatterguru-radar-eccm-sandbox",
+  "source_commit": "cb87cf9e064fd5e9457cdb25e5a5ad8f5f467bef",
+  "source_tree_clean": true,
+  "release_status": "candidate-awaiting-owner-release",
+  "release_checks": {
+    "clean_full_commit": "passed",
+    "static_import_allow_list": "passed (static scan; dynamic imports refused)",
+    "private_text_scrub": "passed (paths, emails, house-numbered addresses in packaged files)",
+    "artifact_inspection": "pending (inspect the built wheel, container image and any data)",
+    "dependency_licence_inventory": "pending (licences below are declared, not read from installed versions)",
+    "secret_review": "pending",
+    "owner_release_decision": "pending"
+  },
+  "modules": [
+    "sensor_scenario_studio.comms.nr_coding_chain",
+    "sensor_scenario_studio.comms.nr_dci",
+    "sensor_scenario_studio.comms.nr_ldpc",
+    "sensor_scenario_studio.comms.nr_ldpc_tables",
+    "sensor_scenario_studio.comms.nr_link_to_system",
+    "sensor_scenario_studio.comms.nr_ofdm_phy",
+    "sensor_scenario_studio.comms.nr_polar",
+    "sensor_scenario_studio.comms.nr_pucch",
+    "sensor_scenario_studio.comms.nr_soft_receiver",
+    "sensor_scenario_studio.comms.nr_transform_precoding",
+    "sensor_scenario_studio.comms.signal_journey",
+    "sensor_scenario_studio.comms.signal_journey_text",
+    "sensor_scenario_studio.comms.signal_journey_web",
+    "sensor_scenario_studio.comms.tr38901_tdl"
+  ],
+  "third_party_dependencies": {
+    "numpy": {
+      "declared_license": "BSD-3-Clause"
+    },
+    "scipy": {
+      "declared_license": "BSD-3-Clause",
+      "optional_extra": "predictions"
+    }
+  },
+  "file_sha256": {
+    "pyproject.toml": "513df1468b25417ef17ec99482a187691cb1cb2a4eadc2c319b480efd43814f5",
+    "src/sensor_scenario_studio/__init__.py": "dbd6b1f20cfb63cb1f136aa669f0925aade499cbe288110162e76b4de22b0114",
+    "src/sensor_scenario_studio/comms/__init__.py": "dbd6b1f20cfb63cb1f136aa669f0925aade499cbe288110162e76b4de22b0114",
+    "src/sensor_scenario_studio/comms/nr_coding_chain.py": "2303990dd4222754b52e13746fc8d8a74a9d87842f47c883d091022259aa56c7",
+    "src/sensor_scenario_studio/comms/nr_dci.py": "8bb5cbc5f0cd8fefc36cb5bb556a306010ef070819875d84d1d693ea4e890798",
+    "src/sensor_scenario_studio/comms/nr_ldpc.py": "2695d72327e8477d8a607c7c115bbc6bd0703718d68a0cfd1a3cfc43579f6521",
+    "src/sensor_scenario_studio/comms/nr_ldpc_tables.py": "760c044b3833f036c67447c274bb47e4ba68d28de285278112c79ea08fc245ef",
+    "src/sensor_scenario_studio/comms/nr_link_to_system.py": "fe1c9cc3eca2d1c2c13567183e0e4ba77366720161ac5ef367f4100b5dd93379",
+    "src/sensor_scenario_studio/comms/nr_ofdm_phy.py": "215af9a3caaa8b1f5ae0afdfeca7966a3b9fe197647b9c26853e3c1f1373ccfc",
+    "src/sensor_scenario_studio/comms/nr_polar.py": "1c90a7d34f0a2b1b5227a64a22b1e4486e3be5f6cebf5c78285485d54b08c1ec",
+    "src/sensor_scenario_studio/comms/nr_pucch.py": "1662e072f8f6d1c960c3f596db5fb61c633ed0f8edf9b614fc0153d1e848f3d2",
+    "src/sensor_scenario_studio/comms/nr_soft_receiver.py": "2434d3d2cda3e24256a438b265f4b45f7060f11306125583beb700d6a2a4898a",
+    "src/sensor_scenario_studio/comms/nr_transform_precoding.py": "8e3006e0ad465c9b90c46ebba3cf8e6a8dfe7022fd2771b6bc566b23e348ac20",
+    "src/sensor_scenario_studio/comms/signal_journey.py": "cbf3cf2f326a6c93b612a02947dfe16d11b1cbb872cfc5c265218b5629a0d26a",
+    "src/sensor_scenario_studio/comms/signal_journey_text.py": "82b9ffed5b23844fd228ea253aa2142d064b71ad2ff1dc804924417e1d5d6c78",
+    "src/sensor_scenario_studio/comms/signal_journey_web.py": "00f36cdd552781db94b79246c7744ff46283019fea253bf5de36194203598a9d",
+    "src/sensor_scenario_studio/comms/tr38901_tdl.py": "af8f8891c8f80c15d4dc8db87eba054c2df46c5f22840d83582d15f9a578913c",
+    "verify_package.py": "34ed6b194abe1fbc2f22079f0e7206595a8ea69a499b1f0e73458bc8c98ff718"
+  },
+  "package_sha256": "4a5a44d88337822362659d1820c8b936891dc92fb2c603e4cd83df5369a0e4a8"
+}
